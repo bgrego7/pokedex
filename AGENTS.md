@@ -1,20 +1,26 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The SwiftUI target lives in `pokedex/`, with the entry point in `pokedexApp.swift`, shared models in `Item.swift`, and the primary view hierarchy in `ContentView.swift`. Images and colors belong in `pokedex/Assets.xcassets`; add new sets directly to the catalog before referencing them in code. Unit tests live in `pokedexTests/` and UI automation in `pokedexUITests/`; mirror the production folder layout inside each test target and keep fixtures beside the specs that use them.
+The main SwiftUI target lives in `pokedex/` (`pokedexApp.swift`, `ContentView.swift`, `Item.swift`). Assets stay in `pokedex/Assets.xcassets`; add new sets before use. Mirror the production layout inside `pokedexTests/` and `pokedexUITests/`, keeping fixtures next to the specs that consume them.
 
 ## Build, Test & Development Commands
-Use Xcode 15+ or the CLI for daily workflows:
-- `xed .` opens the project in Xcode with the correct workspace settings.
-- `xcodebuild -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15' build` performs a clean compile against the current simulator runtime.
-- `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` runs both unit and UI bundles.
-- `xcodebuild clean -scheme pokedex` resets derived data when you hit puzzling build artifacts. SwiftLint is not wired in; run any personal linters manually before committing.
+Use Xcode 15+ or the CLI:
+- `xed .` opens the project.
+- `xcodebuild -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15' build` compiles against the chosen simulator.
+- `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` runs unit + UI bundles.
+- `xcodebuild clean -scheme pokedex` clears derived data when builds misbehave. SwiftLint is not integrated; run personal linters manually.
 
 ## Coding Style & Naming Conventions
-Follow Swift API Design Guidelines: four-space indentation, braces on the same line, and concise extensions. Name types with UpperCamelCase (`Item`), members with lowerCamelCase (`fetchItems`), and prefer `let` over `var` until mutation is required. Keep SwiftUI view structs lean, extracting modifiers into private helpers when they exceed ~20 lines. Use `// MARK:` pragmas to group related extensions and organise view models by feature module.
+Follow Swift API design: four-space indentation, same-line braces, and concise extensions. Use UpperCamelCase types, lowerCamelCase members, and prefer `let` until mutation is required. Keep SwiftUI views lean, extracting helpers once bodies grow past ~20 lines, and organise related code with `// MARK:` pragmas.
 
 ## Testing Guidelines
-Tests rely on XCTest. Name files and classes using the `{Subject}Tests` pattern and describe scenarios with `test_whenCondition_expectResult`. UI specs launch through the utilities in `pokedexUITestsLaunchTests` and should reset simulator state in `setUpWithError`. Record new UI interactions with the Xcode recorder, then refactor to explicit waits; capture fixtures inside the appropriate test target.
+Tests use XCTest. Name files/classes `{Subject}Tests` and methods `test_whenCondition_expectResult`. UI specs boot via `pokedexUITestsLaunchTests`, reset simulator state in `setUpWithError`, replace recorder output with explicit waits, and store fixtures beside the tests that read them.
 
 ## Commit & Pull Request Guidelines
-Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"). Rewrite fixups before pushing. Each pull request should include a concise summary, screenshots or screen recordings for UI-facing changes, links to relevant issues, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` passed on your latest branch. Mark PRs as draft until the acceptance criteria are satisfied.
+Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` passed. Use Draft status until requirements are met.
+
+## SwiftUI Architecture Insights
+- Carve modules along domain boundaries or packages so teams can iterate independently while sharing reusable surfaces through SPM when it helps.
+- Treat SwiftUI views as the view-model layer: hold shared state in observable Stores injected with `@EnvironmentObject`, and add new stores only when a genuine source of truth emerges.
+- Keep presentation views dependency-light by fetching data in container screens, passing state downward, and reserving environment values for cross-cutting services like navigation or networking.
+- Test behaviours, not plumbing: lean on Xcode Previews for simple view logic, prefer end-to-end scenarios with real dependencies, and mock only when external systems (e.g., payment gateways) require it.
