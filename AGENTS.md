@@ -6,8 +6,8 @@ The main SwiftUI target lives in `pokedex/` (`pokedexApp.swift`, `ContentView.sw
 ## Build, Test & Development Commands
 Use Xcode 15+ or the CLI:
 - `xed .` opens the project.
-- `xcodebuild -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15' build` compiles against the chosen simulator.
-- `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` runs unit + UI bundles.
+- `xcodebuild -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17' build` compiles against the chosen simulator.
+- `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` runs unit + UI bundles.
 - `xcodebuild clean -scheme pokedex` clears derived data when builds misbehave. SwiftLint is not integrated; run personal linters manually.
 
 ## Coding Style & Naming Conventions
@@ -17,7 +17,7 @@ Follow Swift API design: four-space indentation, same-line braces, and concise e
 Tests use XCTest. Name files/classes `{Subject}Tests` and methods `test_whenCondition_expectResult`. UI specs boot via `pokedexUITestsLaunchTests`, reset simulator state in `setUpWithError`, replace recorder output with explicit waits, and store fixtures beside the tests that read them.
 
 ## Commit & Pull Request Guidelines
-Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 15'` passed. Use Draft status until requirements are met.
+Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` passed. Use Draft status until requirements are met.
 
 ## SwiftUI Architecture Insights
 - Carve modules along domain boundaries or packages so teams can iterate independently while sharing reusable surfaces through SPM when it helps.
