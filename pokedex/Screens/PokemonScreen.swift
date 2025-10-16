@@ -8,31 +8,17 @@
 import SwiftUI
 
 struct PokemonScreen: View {
-    private let pokedex = Pokemon.sampleData
+    @State private var pokemon: [PokemonResource] = []
     @State private var searchText = ""
     @State private var selectedType: PokemonType?
-    
-    private var filteredPokemon: [Pokemon] {
-        pokedex
-            .filter { pokemon in
-                guard let selectedType else { return true }
-                
-                return pokemon.types.contains(selectedType)
-            }
-            .filter { pokemon in
-                searchText.isEmpty ? true : pokemon.matches(searchText: searchText)
-            }
-    }
     
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    heroSection(visibleCount: filteredPokemon.count, totalCount: pokedex.count)
+                    heroSection(visibleCount: pokemon.count, totalCount: pokemon.count)
                     
-                    typePicker()
-                    
-                    pokemonGrid(pokemon: filteredPokemon)
+                    pokemonGrid(pokemon: pokemon)
                     
                 }
                 .padding(.horizontal, 20)
@@ -50,6 +36,12 @@ struct PokemonScreen: View {
                     }
                 }
             }
+        }
+        .onAppear {
+            pokemon = [
+                PokemonResource(id: 1, name: "bulbasaur"),
+                PokemonResource(id: 25, name: "pikachu")
+            ]
         }
     }
 }
@@ -72,36 +64,7 @@ private extension PokemonScreen {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
-    @ViewBuilder func typePicker() -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                FilterChip(
-                    title: "All",
-                    isSelected: selectedType == nil,
-                    color: Color(.systemGray3)
-                ) {
-                    withAnimation(.easeInOut) {
-                        selectedType = nil
-                    }
-                }
-                
-                ForEach(PokemonType.allCases) { type in
-                    FilterChip(
-                        title: type.displayName,
-                        isSelected: selectedType == type,
-                        color: type.color
-                    ) {
-                        withAnimation(.easeInOut) {
-                            selectedType = type
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-        }
-    }
-    
-    @ViewBuilder func pokemonGrid(pokemon: [Pokemon]) -> some View {
+    @ViewBuilder func pokemonGrid(pokemon: [PokemonResource]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
             ForEach(pokemon) { entry in
                 PokemonCard(pokemon: entry)

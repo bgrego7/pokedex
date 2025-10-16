@@ -8,58 +8,67 @@
 import SwiftUI
 
 struct PokemonCard: View {
-    let pokemon: Pokemon
+    let pokemon: PokemonResource
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(pokemon.numberText)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
-            
-            HStack {
-                Spacer()
+        let _ = Self._printChanges()
+        
+        AsyncImage(url: pokemon.imageUrl) { image in
+            let averageColor = image.image?.averageColor(sampleSize: CGSize(width: 96, height: 96))
+            let gradientColors: [Color] = if let averageColor {
+                [
+                    averageColor.exposureAdjust(2),
+                    averageColor.exposureAdjust(0.5),
+                ]
+            } else {
+                [Color(.systemGray4), Color(.systemGray2)]
+            }
+            VStack(spacing: 4) {
+                Text(pokemon.numberText)
+                    .font(.caption.weight(.semibold))
+                    .shadow(radius: 5)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                
                 ZStack {
                     Circle()
-                        .fill(.white.opacity(0.2))
+                        .fill(averageColor?.exposureAdjust(10) ?? Color(.systemGray3))
                         .frame(width: 72, height: 72)
                     
-                    Text(pokemon.initials)
-                        .font(.system(size: 32, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.9))
+                    if let image = image.image {
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 96, height: 96)
+                    } else {
+                        ProgressView()
+                            .frame(width: 96, height: 96)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                
+                Text(pokemon.name.capitalized)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
             }
-            
-            Text(pokemon.name)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.white)
-            
-            HStack {
-                ForEach(pokemon.types) { type in
-                    Text(type.displayName)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(.white.opacity(0.25), in: Capsule())
-                }
-            }
-        }
-        .padding()
-        .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(
-                    LinearGradient(
-                        colors: pokemon.accentColors,
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+            .padding()
+            .frame(maxWidth: .infinity, minHeight: 160)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(
+                        LinearGradient(
+                            colors: gradientColors,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(.white.opacity(0.08))
-        )
-        .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 6)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .strokeBorder(.white.opacity(0.08))
+            )
+            .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 6)
+        }
     }
 }
 
