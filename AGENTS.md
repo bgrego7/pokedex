@@ -20,6 +20,7 @@ Tests use XCTest. Name files/classes `{Subject}Tests` and methods `test_whenCond
 Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` passed. Use Draft status until requirements are met.
 
 ## SwiftUI Architecture Insights
+https://azamsharp.com/2023/02/28/building-large-scale-apps-swiftui.html
 - Carve modules along domain boundaries or packages so teams can iterate independently while sharing reusable surfaces through SPM when it helps.
 - Treat SwiftUI views as the view-model layer: hold shared state in observable Stores injected with `@EnvironmentObject`, and add new stores only when a genuine source of truth emerges.
 - Keep presentation views dependency-light by fetching data in container screens, passing state downward, and reserving environment values for cross-cutting services like navigation or networking.
