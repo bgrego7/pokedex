@@ -1,5 +1,5 @@
 //
-//  PokemonScreen.swift
+//  PokemonListScreen.swift
 //  pokedex
 //
 //  Created by Branimir Gregov on 16.10.2025..
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PokemonScreen: View {
+struct PokemonListScreen: View {
     @State private var pokemon: [PokemonResource] = []
     @State private var searchText = ""
     @State private var selectedType: PokemonType?
@@ -47,7 +47,7 @@ struct PokemonScreen: View {
 }
 
 // MARK: - View builders -
-private extension PokemonScreen {
+private extension PokemonListScreen {
     @ViewBuilder func heroSection(visibleCount: Int, totalCount: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Welcome back, Trainer")
@@ -67,12 +67,16 @@ private extension PokemonScreen {
     @ViewBuilder func pokemonGrid(pokemon: [PokemonResource]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
             ForEach(pokemon) { entry in
-                PokemonCard(pokemon: entry)
+                NavigationLink(destination: PokemonDetailsScreen(pokemonId: entry.id)) {
+                    PokemonCard(pokemon: entry)
+                }
             }
         }
     }
 }
 
 #Preview {
-    PokemonScreen()
+    NavigationStack {
+        PokemonListScreen()
+    }
 }
