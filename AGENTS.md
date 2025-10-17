@@ -25,3 +25,4 @@ https://azamsharp.com/2023/02/28/building-large-scale-apps-swiftui.html
 - Treat SwiftUI views as the view-model layer: hold shared state in observable Stores injected with `@EnvironmentObject`, and add new stores only when a genuine source of truth emerges.
 - Keep presentation views dependency-light by fetching data in container screens, passing state downward, and reserving environment values for cross-cutting services like navigation or networking.
 - Test behaviours, not plumbing: lean on Xcode Previews for simple view logic, prefer end-to-end scenarios with real dependencies, and mock only when external systems (e.g., payment gateways) require it.
+- Use functions for @ViewBuilder instead of computed properties.
