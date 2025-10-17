@@ -14,26 +14,27 @@ struct PokemonCard: View {
         let _ = Self._printChanges()
         
         AsyncImage(url: pokemon.imageUrl) { image in
-            let averageColor = image.image?.averageColor(sampleSize: CGSize(width: 96, height: 96))
+            let averageColor = image.image?.averageColor()
             let gradientColors: [Color] = if let averageColor {
                 [
-                    averageColor.exposureAdjust(2),
+                    averageColor.exposureAdjust(1.7),
                     averageColor.exposureAdjust(0.5),
                 ]
             } else {
                 [Color(.systemGray4), Color(.systemGray2)]
             }
-            VStack(spacing: 4) {
+            VStack(spacing: 0) {
                 Text(pokemon.numberText)
-                    .font(.caption.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .shadow(radius: 5)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
                 ZStack {
                     Circle()
                         .fill(averageColor?.exposureAdjust(10) ?? Color(.systemGray3))
                         .frame(width: 72, height: 72)
+                        .shadow(radius: 8)
                     
                     if let image = image.image {
                         image
