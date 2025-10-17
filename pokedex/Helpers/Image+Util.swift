@@ -15,15 +15,18 @@ extension Image {
     
     @MainActor
     func averageColor(
-        sampleSize: CGSize = .init(width: 64, height: 64),
         ignoreClear: Bool = true,
         algorithm: AverageColorAlgorithm = .simple
     ) -> Color? {
+        // First, resize the image. We do this for two reasons, 1) less pixels to deal with means faster calculation and a resized image still has the "gist" of the colors, and 2) the image we're dealing with may come in any of a variety of color formats (CMYK, ARGB, RGBA, etc.) which complicates things, and redrawing it normalizes that into a base color format we can deal with.
+        // 40x40 is a good size to resize to still preserve quite a bit of detail but not have too many pixels to deal with. Aspect ratio is irrelevant for just finding average color.
+        let size = CGSize(width: 40, height: 40)
+        
         // Render the SwiftUI Image into a bitmap at a manageable resolution.
         let renderedContent = self
             .resizable()
             .aspectRatio(contentMode: .fit)
-            .frame(width: sampleSize.width, height: sampleSize.height)
+            .frame(width: size.width, height: size.height)
             .drawingGroup()
 
         let renderer = ImageRenderer(content: renderedContent)
@@ -32,10 +35,6 @@ extension Image {
         // Prefer obtaining a CGImage; it's easy to read raw pixels from it.
         guard let cgImage = renderer.cgImage else { return nil }
 
-        // First, resize the image. We do this for two reasons, 1) less pixels to deal with means faster calculation and a resized image still has the "gist" of the colors, and 2) the image we're dealing with may come in any of a variety of color formats (CMYK, ARGB, RGBA, etc.) which complicates things, and redrawing it normalizes that into a base color format we can deal with.
-        // 40x40 is a good size to resize to still preserve quite a bit of detail but not have too many pixels to deal with. Aspect ratio is irrelevant for just finding average color.
-        let size = CGSize(width: 40, height: 40)
-        
         let width = Int(size.width)
         let height = Int(size.height)
         var totalPixels = 0
@@ -56,7 +55,6 @@ extension Image {
         // Bind the pixel buffer's memory location to a pointer we can use/access
         let pointer = pixelBuffer.bindMemory(to: UInt32.self, capacity: width * height)
         
-        var totalAlpha = 0
         var totalRed = 0
         var totalBlue = 0
         var totalGreen = 0
