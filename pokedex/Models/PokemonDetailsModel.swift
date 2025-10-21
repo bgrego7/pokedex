@@ -1,5 +1,5 @@
 //
-//  Pokemon.swift
+//  PokemonDetailsModel.swift
 //  pokedex
 //
 //  Created by Branimir Gregov on 15.10.2025..
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Pokemon: Identifiable, Codable {
+struct PokemonDetailsModel: Identifiable, Codable {
     let id: Int
     let name: String
     let baseExperience: Int

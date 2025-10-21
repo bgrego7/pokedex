@@ -10,7 +10,7 @@ import SwiftUI
 
 struct PokemonDetailsScreen: View {
     let pokemonId: Int
-    @State private var pokemon: Pokemon?
+    @State private var pokemon: PokemonDetailsModel?
 
     private var spriteURL: URL? {
         pokemon?.sprites.frontDefault.flatMap(URL.init(string:))
@@ -39,7 +39,7 @@ struct PokemonDetailsScreen: View {
 
 // MARK: - View builders -
 private extension PokemonDetailsScreen {
-    @ViewBuilder func pokemonDetails(pokemon: Pokemon) -> some View {
+    @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel) -> some View {
         ScrollView {
             VStack(spacing: 24) {
                 header(pokemon: pokemon)
@@ -68,7 +68,7 @@ private extension PokemonDetailsScreen {
         .toolbar { ToolbarItem(id: "bla", placement: .topBarTrailing) { Text(pokemon.numberText).padding(.horizontal, 8) } }
     }
     
-    @ViewBuilder func header(pokemon: Pokemon) -> some View {
+    @ViewBuilder func header(pokemon: PokemonDetailsModel) -> some View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
@@ -125,7 +125,7 @@ private extension PokemonDetailsScreen {
         .foregroundStyle(.white)
     }
 
-    @ViewBuilder func aboutSection(pokemon: Pokemon) -> some View {
+    @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel) -> some View {
         sectionCard(title: "About") {
             infoRow(title: "Base experience", value: "\(pokemon.baseExperience)")
             infoRow(title: "Height", value: pokemon.heightFormatted)
@@ -135,7 +135,7 @@ private extension PokemonDetailsScreen {
         }
     }
 
-    @ViewBuilder func abilitiesSection(pokemon: Pokemon) -> some View {
+    @ViewBuilder func abilitiesSection(pokemon: PokemonDetailsModel) -> some View {
         sectionCard(title: "Abilities") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(pokemon.abilities.sorted { $0.slot < $1.slot }, id: \.ability.name) { ability in
@@ -161,7 +161,7 @@ private extension PokemonDetailsScreen {
         }
     }
 
-    @ViewBuilder func statsSection(pokemon: Pokemon) -> some View {
+    @ViewBuilder func statsSection(pokemon: PokemonDetailsModel) -> some View {
         sectionCard(title: "Stats") {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(pokemon.stats, id: \.stat.name) { stat in
@@ -188,7 +188,7 @@ private extension PokemonDetailsScreen {
         }
     }
 
-    func movesSection(pokemon: Pokemon, limit: Int) -> some View {
+    func movesSection(pokemon: PokemonDetailsModel, limit: Int) -> some View {
         let highlightedMoves = pokemon.moves.prefix(limit)
         let remainingMoves = max(0, pokemon.moves.count - highlightedMoves.count)
 
@@ -217,7 +217,7 @@ private extension PokemonDetailsScreen {
         }
     }
 
-    @ViewBuilder func typeBadges(pokemon: Pokemon) -> some View {
+    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel) -> some View {
         HStack {
             ForEach(pokemon.types, id: \.type.name) { type in
                 Text(type.type.name.capitalized)
@@ -289,7 +289,7 @@ private extension PokemonDetailsScreen {
     }
 }
 
-private extension Pokemon {
+private extension PokemonDetailsModel {
     var displayName: String {
         name.capitalized
     }

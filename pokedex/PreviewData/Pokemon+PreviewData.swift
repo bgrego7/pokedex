@@ -7,9 +7,9 @@
 
 import Foundation
 
-extension Pokemon {
-    static var preview: Pokemon {
-        Pokemon(
+extension PokemonDetailsModel {
+    static var preview: PokemonDetailsModel {
+        PokemonDetailsModel(
             id: 1,
             name: "bulbasaur",
             baseExperience: 64,
