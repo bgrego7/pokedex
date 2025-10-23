@@ -122,7 +122,7 @@ private extension PokeDexOverlay {
                 ? Color.idPrimary.exposureAdjust(-0.8)
                 : Color.idPrimary.exposureAdjust(4)
         )
-        .animation(.easeInOut(duration: 1), value: isAnimating)
+        .animation(.easeInOut(duration: 1).repeatForever(), value: isAnimating)
         .frame(width: 16, height: 16)
         .position(x: startPoint.x + 36, y: endPoint.y - 16)
         .shadow(radius: 2)
@@ -145,8 +145,8 @@ private extension PokeDexOverlay {
         content
             .padding(contentBorderWidth / 2)
             .frame(
-                width: contentEndPoint.x - contentStartPoint.x,
-                height: contentEndPoint.y - contentStartPoint.y
+                width: max(10, contentEndPoint.x - contentStartPoint.x),
+                height: max(10, contentEndPoint.y - contentStartPoint.y)
             )
             .position(
                 x: (contentStartPoint.x + contentEndPoint.x) / 2,
