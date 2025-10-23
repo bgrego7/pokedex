@@ -11,8 +11,10 @@ import SwiftData
 struct ContentView: View {
     @State private var pokemonStore = PokemonStore(httpClient: HTTPClient())
     var body: some View {
-        PokemonListScreen()
-            .environment(pokemonStore)
+        PokeDexOverlay {
+            PokemonListScreen()
+                .environment(pokemonStore)
+        }
     }
 }
 

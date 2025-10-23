@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct PokeDexOverlay<Content: View>: View {
+    @State private var isAnimating = false
+    
     let content: Content
     
     init(@ViewBuilder content: () -> Content) {
@@ -22,6 +24,7 @@ struct PokeDexOverlay<Content: View>: View {
                 window(proxy: proxy)
             }
         }
+        .onAppear { isAnimating = true }
     }
 }
 
@@ -93,6 +96,7 @@ private extension PokeDexOverlay {
             
         }
         .fill(Color(white: 0.82))
+        .stroke(.black, lineWidth: 1)
         .shadow(radius: 8)
         
         let contentStartPoint = CGPoint(x: startPoint.x + 24, y: startPoint.y + 24)
@@ -113,16 +117,15 @@ private extension PokeDexOverlay {
         .fill(.white)
         .stroke(.black, lineWidth: contentBorderWidth)
         
-        PhaseAnimator(
-            [Color.idPrimary.exposureAdjust(4), .idPrimary.exposureAdjust(-0.8)],
-            content: { value in
-                Circle().fill(value)
-                    .frame(width: 16, height: 16)
-                    .position(x: startPoint.x + 36, y: endPoint.y - 16)
-                    .shadow(radius: 2)
-            },
-            animation: { _ in .easeInOut(duration: 1) }
+        Circle().fill(
+            isAnimating
+                ? Color.idPrimary.exposureAdjust(-0.8)
+                : Color.idPrimary.exposureAdjust(4)
         )
+        .animation(.easeInOut(duration: 1), value: isAnimating)
+        .frame(width: 16, height: 16)
+        .position(x: startPoint.x + 36, y: endPoint.y - 16)
+        .shadow(radius: 2)
         
         let circleXOffsets: [CGFloat] = [-20, 20]
         ForEach(Array(zip(circleXOffsets, circleXOffsets.indices)), id: \.1) { offset, _ in

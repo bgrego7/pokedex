@@ -16,22 +16,12 @@ struct PokemonListScreen: View {
     
     var body: some View {
         NavigationStack {
-            PokeDexOverlay {
-                ScrollView {
-                    pokemonGrid(pokemon: pokemon)
-                        .padding(8)
-                }
-                .searchable(text: $searchText, prompt: "Search Pokémon or #")
-                .toolbar {
-                    if selectedType != nil {
-                        Button("Clear Filter") {
-                            withAnimation(.easeInOut) {
-                                selectedType = nil
-                            }
-                        }
-                    }
-                }
+            ScrollView {
+                pokemonGrid(pokemon: pokemon)
+                    .padding(8)
             }
+            .searchable(text: $searchText, prompt: "Search Pokémon or #")
+            .toolbar(.hidden, for: .navigationBar)
         }
         .task { pokemon = await pokemonStore.getPokemonList().pokemon }
     }
@@ -69,8 +59,10 @@ private extension PokemonListScreen {
 #Preview {
     @Previewable @State var pokemonStore = PokemonStore(httpClient: PreviewHTTPClient())
     
-    NavigationStack {
-        PokemonListScreen()
-            .environment(pokemonStore)
+    PokeDexOverlay {
+        NavigationStack {
+            PokemonListScreen()
+                .environment(pokemonStore)
+        }
     }
 }
