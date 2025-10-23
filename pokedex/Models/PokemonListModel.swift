@@ -8,30 +8,32 @@
 import Foundation
 import SwiftUI
 
+private typealias GlobalPokemonType = PokemonType
+
 struct PokemonListModel: Codable {
     struct Element: Codable, Identifiable {
-        struct PokemonSpecy: Codable {
-            let colorId: Int
-            
-            enum CodingKeys: String, CodingKey {
-                case colorId = "pokemon_color_id"
-            }
-        }
-        
         struct PokemonSprites: Codable {
             let primary: String?
             let fallback: String
         }
         
+        struct PokemonType: Codable {
+            let typeId: Int
+            
+            enum CodingKeys: String, CodingKey {
+                case typeId = "type_id"
+            }
+        }
+        
         let id: Int
         let name: String
-        let species: PokemonSpecy
+        let pokemonTypes: [PokemonType]
         let sprites: [PokemonSprites]
         
         enum CodingKeys: String, CodingKey {
             case id
             case name
-            case species = "pokemonspecy"
+            case pokemonTypes = "pokemontypes"
             case sprites = "pokemonsprites"
         }
     }
@@ -52,8 +54,10 @@ extension PokemonListModel.Element {
     }
     
     var cardColor: Color {
-        return if let color = PokemonColor(rawValue: species.colorId) {
-            color.color
+        return if let typeId = pokemonTypes.first?.typeId,
+                  let type = GlobalPokemonType(rawValue: typeId)
+        {
+            type.color
         } else {
             .gray
         }

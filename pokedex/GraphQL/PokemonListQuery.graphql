@@ -1,13 +1,13 @@
 query PokemonListQuery($limit: Int! = 10, $offset: Int! = 10) {
   pokemon(limit: $limit, offset: $offset) {
-    pokemonspecy {
-      pokemon_color_id
-    }
     id
     name
     pokemonsprites {
       primary: sprites(path: "other.home.front_default")
       fallback: sprites(path: "front_default")
+    }
+    pokemontypes {
+      type_id
     }
   }
 }

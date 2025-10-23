@@ -17,9 +17,9 @@ struct PokemonCard: View {
             let averageColor: Color? = pokemon.cardColor //image.image?.averageColor()
             let gradientColors: [Color] = if let averageColor {
                 [
-                    averageColor.exposureAdjust(0.7),
-                    averageColor.exposureAdjust(0.2),
-                    averageColor.exposureAdjust(-0.1),
+                    averageColor.exposureAdjust(0.65),
+                    averageColor.exposureAdjust(0.1),
+                    averageColor.exposureAdjust(-0.2),
                 ]
             } else {
                 [Color(.systemGray4), Color(.systemGray2)]
@@ -57,7 +57,7 @@ struct PokemonCard: View {
                 }
                 .frame(width: 100, height: 100)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: -5, y: -5)
+                .offset(x: -5, y: -10)
                 
                 Text(pokemon.name.capitalized)
                     .font(.title3.weight(.semibold))

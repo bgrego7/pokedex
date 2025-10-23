@@ -78,11 +78,11 @@ extension PokemonDetailsModel {
                 PokemonTypePast(
                     generation: NamedAPIResource(name: "generation-i", url: "https://pokeapi.co/api/v2/generation/1/"),
                     types: [
-                        PokemonType(
+                        PokemonTypeBla(
                             slot: 1,
                             type: NamedAPIResource(name: "grass", url: "https://pokeapi.co/api/v2/type/12/")
                         ),
-                        PokemonType(
+                        PokemonTypeBla(
                             slot: 2,
                             type: NamedAPIResource(name: "poison", url: "https://pokeapi.co/api/v2/type/4/")
                         )
@@ -138,11 +138,11 @@ extension PokemonDetailsModel {
                 )
             ],
             types: [
-                PokemonType(
+                PokemonTypeBla(
                     slot: 1,
                     type: NamedAPIResource(name: "grass", url: "https://pokeapi.co/api/v2/type/12/")
                 ),
-                PokemonType(
+                PokemonTypeBla(
                     slot: 2,
                     type: NamedAPIResource(name: "poison", url: "https://pokeapi.co/api/v2/type/4/")
                 )

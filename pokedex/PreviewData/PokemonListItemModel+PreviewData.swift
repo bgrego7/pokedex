@@ -7,12 +7,14 @@
 
 import Foundation
 
+private typealias GlobalPokemonType = PokemonType
+
 extension PokemonListModel.Element {
     static var preview: Self {
         PokemonListModel.Element(
             id: 1,
             name: "bulbasaur",
-            species: PokemonSpecy(colorId: PokemonColor.green.rawValue),
+            pokemonTypes: [GlobalPokemonType.grass, .poison].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
             sprites: [
                 PokemonSprites(
                     primary: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/1.png",

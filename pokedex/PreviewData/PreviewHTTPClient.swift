@@ -16,7 +16,7 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             PokemonListModel.Element(
                 id: 1,
                 name: "bulbasaur",
-                species: PokemonListModel.Element.PokemonSpecy(colorId: PokemonColor.green.rawValue),
+                pokemonTypes: [PokemonType.grass, .poison].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
                     PokemonListModel.Element.PokemonSprites(
                         primary: primaryImageUrl + "1.png",
@@ -27,7 +27,7 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             PokemonListModel.Element(
                 id: 4,
                 name: "charmander",
-                species: PokemonListModel.Element.PokemonSpecy(colorId: PokemonColor.red.rawValue),
+                pokemonTypes: [PokemonType.fire].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
                     PokemonListModel.Element.PokemonSprites(
                         primary: primaryImageUrl + "4.png",
@@ -38,7 +38,7 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             PokemonListModel.Element(
                 id: 7,
                 name: "squirtle",
-                species: PokemonListModel.Element.PokemonSpecy(colorId: PokemonColor.blue.rawValue),
+                pokemonTypes: [PokemonType.water].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
                     PokemonListModel.Element.PokemonSprites(
                         primary: primaryImageUrl + "7.png",
@@ -49,7 +49,7 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             PokemonListModel.Element(
                 id: 25,
                 name: "pikachu",
-                species: PokemonListModel.Element.PokemonSpecy(colorId: PokemonColor.yellow.rawValue),
+                pokemonTypes: [PokemonType.electric].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
                     PokemonListModel.Element.PokemonSprites(
                         primary: primaryImageUrl + "25.png",

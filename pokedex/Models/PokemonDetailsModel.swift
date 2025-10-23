@@ -27,7 +27,7 @@ struct PokemonDetailsModel: Identifiable, Codable {
     let cries: PokemonCries
     let species: NamedAPIResource
     let stats: [PokemonStat]
-    let types: [PokemonType]
+    let types: [PokemonTypeBla]
 }
 
 struct PokemonAbility: Codable {
@@ -36,7 +36,7 @@ struct PokemonAbility: Codable {
     let ability: NamedAPIResource
 }
 
-struct PokemonType: Codable {
+struct PokemonTypeBla: Codable {
     let slot: Int
     let type: NamedAPIResource
 }
@@ -48,7 +48,7 @@ struct PokemonFormType: Codable {
 
 struct PokemonTypePast: Codable {
     let generation: NamedAPIResource
-    let types: [PokemonType]
+    let types: [PokemonTypeBla]
 }
 
 struct PokemonAbilityPast: Codable {
