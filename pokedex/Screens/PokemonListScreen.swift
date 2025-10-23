@@ -16,24 +16,18 @@ struct PokemonListScreen: View {
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    heroSection(visibleCount: pokemon.count, totalCount: pokemon.count)
-                    
+            PokeDexOverlay {
+                ScrollView {
                     pokemonGrid(pokemon: pokemon)
-                    
+                        .padding(8)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Pokédex")
-            .searchable(text: $searchText, prompt: "Search Pokémon or #")
-            .toolbar {
-                if selectedType != nil {
-                    Button("Clear Filter") {
-                        withAnimation(.easeInOut) {
-                            selectedType = nil
+                .searchable(text: $searchText, prompt: "Search Pokémon or #")
+                .toolbar {
+                    if selectedType != nil {
+                        Button("Clear Filter") {
+                            withAnimation(.easeInOut) {
+                                selectedType = nil
+                            }
                         }
                     }
                 }
@@ -62,7 +56,7 @@ private extension PokemonListScreen {
     }
     
     @ViewBuilder func pokemonGrid(pokemon: [PokemonListModel.Element]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
             ForEach(pokemon) { entry in
                 NavigationLink(destination: PokemonDetailsScreen(pokemonId: entry.id)) {
                     PokemonCard(pokemon: entry)

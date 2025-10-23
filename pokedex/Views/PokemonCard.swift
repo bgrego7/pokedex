@@ -24,9 +24,10 @@ struct PokemonCard: View {
             } else {
                 [Color(.systemGray4), Color(.systemGray2)]
             }
-            VStack(spacing: 0) {
+            VStack(spacing: 4) {
                 Text(pokemon.numberText)
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
                     .shadow(radius: 5)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,16 +56,16 @@ struct PokemonCard: View {
                         ProgressView()
                     }
                 }
-                .frame(width: 100, height: 100)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: -5, y: -10)
+                .padding(4)
+                .offset(y: -4)
                 
                 Text(pokemon.name.capitalized)
-                    .font(.title3.weight(.semibold))
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.white)
             }
             .padding()
-            .frame(maxWidth: .infinity, minHeight: 160)
             .background(
                 RoundedRectangle(cornerRadius: 20)
                     .fill(
@@ -75,11 +76,8 @@ struct PokemonCard: View {
                         )
                     )
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .strokeBorder(.white.opacity(0.08))
-            )
             .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 6)
+            .frame(height: 180)
         }
     }
 }
