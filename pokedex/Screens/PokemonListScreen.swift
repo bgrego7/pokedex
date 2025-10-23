@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PokemonListScreen: View {
-    @State private var pokemon: [PokemonModel] = []
+    @State private var pokemon: [PokemonListModel.Element] = []
     @State private var searchText = ""
     @State private var selectedType: PokemonType?
     
@@ -39,7 +39,7 @@ struct PokemonListScreen: View {
                 }
             }
         }
-        .task { pokemon = await pokemonStore.getPokemon() }
+        .task { pokemon = await pokemonStore.getPokemonList().pokemon }
     }
 }
 
@@ -61,7 +61,7 @@ private extension PokemonListScreen {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
-    @ViewBuilder func pokemonGrid(pokemon: [PokemonModel]) -> some View {
+    @ViewBuilder func pokemonGrid(pokemon: [PokemonListModel.Element]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
             ForEach(pokemon) { entry in
                 NavigationLink(destination: PokemonDetailsScreen(pokemonId: entry.id)) {

@@ -8,17 +8,18 @@
 import SwiftUI
 
 struct PokemonCard: View {
-    let pokemon: PokemonModel
+    let pokemon: PokemonListModel.Element
     
     var body: some View {
         let _ = Self._printChanges()
         
         AsyncImage(url: pokemon.imageUrl) { image in
-            let averageColor = image.image?.averageColor()
+            let averageColor: Color? = pokemon.cardColor //image.image?.averageColor()
             let gradientColors: [Color] = if let averageColor {
                 [
-                    averageColor.exposureAdjust(1.7),
-                    averageColor.exposureAdjust(0.5),
+                    averageColor.exposureAdjust(0.7),
+                    averageColor.exposureAdjust(0.2),
+                    averageColor.exposureAdjust(-0.1),
                 ]
             } else {
                 [Color(.systemGray4), Color(.systemGray2)]
@@ -31,22 +32,32 @@ struct PokemonCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
                 ZStack {
-                    Circle()
-                        .fill(averageColor?.exposureAdjust(10) ?? Color(.systemGray3))
-                        .frame(width: 72, height: 72)
-                        .shadow(radius: 8)
+                    GeometryReader { proxy in
+                        VStack {
+                            Spacer()
+                            
+                            Ellipse()
+                                .fill(Color.gray)
+                                .frame(
+                                    width: proxy.size.width,
+                                    height: proxy.size.height / 4,
+                                )
+                                .shadow(radius: 8)
+                                .offset(y: 5)
+                        }
+                    }
                     
                     if let image = image.image {
                         image
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 96, height: 96)
                     } else {
                         ProgressView()
-                            .frame(width: 96, height: 96)
                     }
                 }
+                .frame(width: 100, height: 100)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+                .offset(x: -5, y: -5)
                 
                 Text(pokemon.name.capitalized)
                     .font(.title3.weight(.semibold))

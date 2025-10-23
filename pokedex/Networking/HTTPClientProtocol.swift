@@ -8,6 +8,6 @@
 import Foundation
 
 protocol HTTPClientProtocol {
-    func getPokemon() async -> [PokemonModel]
+    func getPokemonList() async -> PokemonListModel
     func getPokemon(id: Int) async -> PokemonDetailsModel?
 }

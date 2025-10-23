@@ -1,0 +1,50 @@
+//
+//  URLRequest+GraphQL.swift
+//  pokedex
+//
+//  Created by Branimir Gregov on 22.10.2025..
+//
+
+import Foundation
+
+extension URLRequest {
+    static func graphQL(
+        url: URL,
+        operationName: String? = nil,
+        queryFilename: String,
+        variables: [String: Any]? = nil
+    ) throws -> Self {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/graphql-response+json, application/json;q=0.9", forHTTPHeaderField: "Accept")
+        let url = Bundle.main.url(forResource: queryFilename, withExtension: "graphql")!
+        let query = try String(contentsOf: url, encoding: .utf8)
+        
+        let json: [String: Any?] = [
+            "query": query,
+            "variables": variables,
+            "operationName": operationName
+        ]
+    
+        let data = try JSONSerialization.data(withJSONObject: json, options: [])
+        request.httpBody = data
+        
+        return request
+    }
+}
+
+// Alamofire
+/*
+extension Manager {
+    func request<T: Query>(query: T, url: URL, completion: @escaping (Result<T.Response, Error>) -> ()) {
+        request(url, method: .post, parameters: query.body).responseJSON {
+            response in
+            switch response.result {
+            case .success: completion(.success(try! T.decodeResponse(response.data)))
+            case .failure(let error): completion(.failure(error))
+            }
+        }
+    }
+}
+ */

@@ -8,30 +8,26 @@
 import Foundation
 
 final class HTTPClient: HTTPClientProtocol {
-    let baseUrl = URL(string: "https://pokeapi.co/api/v2/")!
+    let graphQLURL: URL = URL(string: "https://graphql.pokeapi.co/v1beta2")!
     
-    func getPokemon() async -> [PokemonModel] {
-        var url = baseUrl.appending(path: "pokemon")
-        url.append(queryItems: [URLQueryItem(name: "limit", value: "2")])
-        
-        let request = URLRequest(url: url)
-        
+    func getPokemonList() async -> PokemonListModel {
         do {
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "PokemonListQuery",
+                variables: ["limit": 10, "offset": 0]
+            )
             let (data, _) = try await URLSession.shared.data(for: request)
-            let resources: [NamedAPIResource] = try data.decodeJson()
-            return resources.map(PokemonModel.init(resource:))
+            return try data.decodeGraphQL()
         } catch {
             print("Error fetching pokemon: \(error)")
-            return []
+            return PokemonListModel(pokemon: [])
         }
     }
     
     func getPokemon(id: Int) async -> PokemonDetailsModel? {
-        var url = baseUrl.appending(path: "pokemon/\(id)")
-        
         do {
-            let (data, _) = try await URLSession.shared.data(for: URLRequest(url: url))
-            return try data.decodeJson()
+            return nil
         } catch {
             print("Error fetching pokemon: \(error)")
             return nil
