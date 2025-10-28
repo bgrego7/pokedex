@@ -42,16 +42,16 @@ private extension PokemonDetailsScreen {
     @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel) -> some View {
         ScrollView {
             VStack(spacing: 24) {
+                if !pokemon.stats.isEmpty {
+                    statsSection(pokemon: pokemon)
+                }
+                
                 header(pokemon: pokemon)
                 
                 aboutSection(pokemon: pokemon)
                 
                 if !pokemon.abilities.isEmpty {
                     abilitiesSection(pokemon: pokemon)
-                }
-                
-                if !pokemon.stats.isEmpty {
-                    statsSection(pokemon: pokemon)
                 }
                 
                 if !pokemon.moves.isEmpty {
@@ -65,7 +65,11 @@ private extension PokemonDetailsScreen {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(pokemon.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(id: "bla", placement: .topBarTrailing) { Text(pokemon.numberText).padding(.horizontal, 8) } }
+        .toolbar {
+            ToolbarItem(id: "bla", placement: .topBarTrailing) {
+                Text(pokemon.numberText).padding(.horizontal, 8)
+            }
+        }
     }
     
     @ViewBuilder func header(pokemon: PokemonDetailsModel) -> some View {
@@ -162,30 +166,9 @@ private extension PokemonDetailsScreen {
     }
 
     @ViewBuilder func statsSection(pokemon: PokemonDetailsModel) -> some View {
-        sectionCard(title: "Stats") {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(pokemon.stats, id: \.stat.name) { stat in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(stat.stat.name.replacingOccurrences(of: "-", with: " ").capitalized)
-                                .font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Text("\(stat.baseStat)")
-                                .font(.subheadline.weight(.bold))
-                        }
-
-                        ProgressView(value: Double(stat.baseStat), total: 200)
-                            .tint(.accentColor)
-
-                        if stat.effort > 0 {
-                            Text("EV yield: \(stat.effort)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-        }
+        PolygonAreaChart(elements: pokemon.stats.map {
+            .init(name: $0.stat.name, value: $0.baseStat, ratioOfMax: 0.2)
+        })
     }
 
     func movesSection(pokemon: PokemonDetailsModel, limit: Int) -> some View {
@@ -338,7 +321,9 @@ private extension PokemonMoveVersion {
 }
 
 #Preview {
-    NavigationStack {
-        PokemonDetailsScreen(pokemonId: 1)
+    PokeDexOverlay {
+        NavigationStack {
+            PokemonDetailsScreen(pokemonId: 1)
+        }
     }
 }
