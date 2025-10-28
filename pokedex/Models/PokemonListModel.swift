@@ -12,17 +12,17 @@ private typealias GlobalPokemonType = PokemonType
 
 struct PokemonListModel: Codable {
     struct Element: Codable, Identifiable {
-        struct PokemonSprites: Codable {
-            let primary: String?
-            let fallback: String
-        }
-        
         struct PokemonType: Codable {
             let typeId: Int
             
             enum CodingKeys: String, CodingKey {
                 case typeId = "type_id"
             }
+        }
+        
+        struct PokemonSprites: Codable {
+            let primary: String?
+            let fallback: String
         }
         
         let id: Int

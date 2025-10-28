@@ -1,0 +1,30 @@
+query PokemonDetailsQuery($pokemon_id: Int!) {
+  pokemon(where: {id: {_eq: $pokemon_id}}) {
+    id
+    name
+    weight
+    height
+    pokemonsprites {
+      primary: sprites(path: "other.home.front_default")
+      fallback: sprites(path: "front_default")
+    }
+    pokemontypes {
+      type_id
+    }
+    pokemonstats {
+      base_stat
+      stat {
+        statnames(where: {language_id: {_eq: 9}}) {
+          name
+        }
+      }
+    }
+    pokemonabilities {
+      ability {
+        abilitynames(where: {language_id: {_eq: 9}}) {
+          name
+        }
+      }
+    }
+  }
+}

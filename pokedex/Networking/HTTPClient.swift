@@ -20,16 +20,22 @@ final class HTTPClient: HTTPClientProtocol {
             let (data, _) = try await URLSession.shared.data(for: request)
             return try data.decodeGraphQL()
         } catch {
-            print("Error fetching pokemon: \(error)")
+            print("Error fetching pokemon list: \(error)")
             return PokemonListModel(pokemon: [])
         }
     }
     
     func getPokemon(id: Int) async -> PokemonDetailsModel? {
         do {
-            return nil
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "PokemonDetailsQuery",
+                variables: ["pokemon_id": id]
+            )
+            let (data, _) = try await URLSession.shared.data(for: request)
+            return try data.decodeGraphQL()
         } catch {
-            print("Error fetching pokemon: \(error)")
+            print("Error fetching pokemon details: \(error)")
             return nil
         }
     }

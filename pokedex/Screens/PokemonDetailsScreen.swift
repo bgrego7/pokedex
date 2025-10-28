@@ -10,52 +10,31 @@ import SwiftUI
 
 struct PokemonDetailsScreen: View {
     let pokemonId: Int
-    @State private var pokemon: PokemonDetailsModel?
-
-    private var spriteURL: URL? {
-        pokemon?.sprites.frontDefault.flatMap(URL.init(string:))
-    }
-
-    private var gradientColors: [Color] {
-        let colors = pokemon?.types.map { typeColor(for: $0.type.name) } ?? []
-        if colors.isEmpty {
-            return [Color(.systemGray5), Color(.systemGray3)]
-        }
-        if colors.count == 1, let first = colors.first {
-            return [first, first.opacity(0.7)]
-        }
-        return colors
-    }
+    @State private var pokemon: PokemonDetailsModel.Element?
+    
+    @Environment(PokemonStore.self) private var pokemonStore: PokemonStore
 
     var body: some View {
         if let pokemon {
             pokemonDetails(pokemon: pokemon)
         } else {
             ProgressView()
-                .onAppear { pokemon = .preview }
+                .task { pokemon = await pokemonStore.getPokemon(id: pokemonId)?.pokemon.first }
         }
     }
 }
 
 // MARK: - View builders -
 private extension PokemonDetailsScreen {
-    @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel) -> some View {
+    @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel.Element) -> some View {
         ScrollView {
             VStack(spacing: 24) {
-                if !pokemon.stats.isEmpty {
-                    statsSection(pokemon: pokemon)
-                }
-                
                 header(pokemon: pokemon)
                 
                 aboutSection(pokemon: pokemon)
                 
-                if !pokemon.abilities.isEmpty {
-                    abilitiesSection(pokemon: pokemon)
-                }
-                
-                if !pokemon.moves.isEmpty {
-                    movesSection(pokemon: pokemon, limit: 8)
+                if !pokemon.stats.isEmpty {
+                    statsSection(pokemon: pokemon)
                 }
             }
             .padding(.horizontal, 20)
@@ -72,14 +51,14 @@ private extension PokemonDetailsScreen {
         }
     }
     
-    @ViewBuilder func header(pokemon: PokemonDetailsModel) -> some View {
+    @ViewBuilder func header(pokemon: PokemonDetailsModel.Element) -> some View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
                     .fill(.thinMaterial)
                     .frame(width: 160, height: 160)
 
-                AsyncImage(url: spriteURL) { phase in
+                AsyncImage(url: pokemon.imageUrl) { phase in
                     switch phase {
                     case .empty:
                         ProgressView()
@@ -110,114 +89,109 @@ private extension PokemonDetailsScreen {
                     .foregroundStyle(.secondary)
             }
 
-            if !pokemon.types.isEmpty {
-                typeBadges(pokemon: pokemon)
-            }
+//            if !pokemon.pokemonTypes.isEmpty {
+//                typeBadges(pokemon: pokemon)
+//            }
         }
         .padding(.vertical, 32)
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 28)
                 .fill(
-                    LinearGradient(
-                        colors: gradientColors,
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                    pokemon.pokemonTypes.first.flatMap { PokemonType(rawValue: $0.typeId) }?.color ?? .gray
                 )
         )
         .foregroundStyle(.white)
     }
 
-    @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel) -> some View {
-        sectionCard(title: "About") {
-            infoRow(title: "Base experience", value: "\(pokemon.baseExperience)")
-            infoRow(title: "Height", value: pokemon.heightFormatted)
-            infoRow(title: "Weight", value: pokemon.weightFormatted)
-            infoRow(title: "Species", value: pokemon.species.name.capitalized)
-            infoRow(title: "Encounters", value: pokemon.encounterSourceDescription)
+    @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel.Element) -> some View {
+        HStack {
+            Spacer()
+            aboutView(icon: .weight, value: "6,9 kg", name: "Weight")
+            Spacer()
+            Divider()
+            Spacer()
+            aboutView(icon: .straighten, value: "0,7 m", name: "Height")
+            Spacer()
         }
     }
-
-    @ViewBuilder func abilitiesSection(pokemon: PokemonDetailsModel) -> some View {
-        sectionCard(title: "Abilities") {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(pokemon.abilities.sorted { $0.slot < $1.slot }, id: \.ability.name) { ability in
-                    HStack {
-                        Text(ability.ability.name.replacingOccurrences(of: "-", with: " ").capitalized)
-                            .font(.subheadline.weight(.semibold))
-
-                        if ability.isHidden {
-                            Text("Hidden")
-                                .font(.caption2.weight(.semibold))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Capsule().fill(Color(.systemGray5)))
-                        }
-
-                        Spacer()
-                        Text("#\(ability.slot)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+    
+    @ViewBuilder func aboutView(icon: ImageResource?, value: String, name: String) -> some View {
+        VStack {
+            HStack {
+                if let icon {
+                    Image(icon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
                 }
+                
+                Text(value)
             }
+            
+            Text(name)
+                .font(.caption)
         }
     }
 
-    @ViewBuilder func statsSection(pokemon: PokemonDetailsModel) -> some View {
-        PolygonAreaChart(elements: pokemon.stats.map {
-            .init(name: $0.stat.name, value: $0.baseStat, ratioOfMax: 0.2)
+//    @ViewBuilder func abilitiesSection(pokemon: PokemonDetailsModel.Element) -> some View {
+//        sectionCard(title: "Abilities") {
+//            VStack(alignment: .leading, spacing: 8) {
+//                ForEach(pokemon.abilities.sorted { $0.slot < $1.slot }, id: \.ability.name) { ability in
+//                    HStack {
+//                        Text(ability.ability.name.replacingOccurrences(of: "-", with: " ").capitalized)
+//                            .font(.subheadline.weight(.semibold))
+//
+//                        if ability.isHidden {
+//                            Text("Hidden")
+//                                .font(.caption2.weight(.semibold))
+//                                .padding(.horizontal, 8)
+//                                .padding(.vertical, 4)
+//                                .background(Capsule().fill(Color(.systemGray5)))
+//                        }
+//
+//                        Spacer()
+//                        Text("#\(ability.slot)")
+//                            .font(.caption)
+//                            .foregroundStyle(.secondary)
+//                    }
+//                }
+//            }
+//        }
+//    }
+
+    @ViewBuilder func statsSection(pokemon: PokemonDetailsModel.Element) -> some View {
+        PolygonAreaChart(
+            elements: pokemon.stats.map {
+                .init(
+                    name: $0.stat.statNames.first?.name
+                        .replacingOccurrences(of: "Special Defense", with: "Sp. Def")
+                        .replacingOccurrences(of: "Special Attack", with: "Sp. Att")
+                        ?? "-",
+                    value: $0.baseStat,
+                    ratioOfMax: 0.2
+                )
         })
     }
 
-    func movesSection(pokemon: PokemonDetailsModel, limit: Int) -> some View {
-        let highlightedMoves = pokemon.moves.prefix(limit)
-        let remainingMoves = max(0, pokemon.moves.count - highlightedMoves.count)
-
-        return sectionCard(title: "Moves") {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(highlightedMoves), id: \.move.name) { move in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(move.move.name.replacingOccurrences(of: "-", with: " ").capitalized)
-                            .font(.subheadline.weight(.semibold))
-
-                        if let detail = move.primaryVersionDetail {
-                            Text(detail.summary)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                if remainingMoves > 0 {
-                    Text("And \(remainingMoves) more moves…")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel) -> some View {
-        HStack {
-            ForEach(pokemon.types, id: \.type.name) { type in
-                Text(type.type.name.capitalized)
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        Capsule()
-                            .fill(Color.white.opacity(0.18))
-                    )
-                    .overlay(
-                        Capsule()
-                            .stroke(Color.white.opacity(0.35))
-                    )
-            }
-        }
-    }
+//    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel.Element) -> some View {
+//        HStack {
+//            ForEach(pokemon.types, id: \.type.name) { type in
+//                Text(type.type.name.capitalized)
+//                    .font(.caption.weight(.semibold))
+//                    .padding(.horizontal, 12)
+//                    .padding(.vertical, 6)
+//                    .background(
+//                        Capsule()
+//                            .fill(Color.white.opacity(0.18))
+//                    )
+//                    .overlay(
+//                        Capsule()
+//                            .stroke(Color.white.opacity(0.35))
+//                    )
+//            }
+//        }
+//    }
 
     func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -245,34 +219,9 @@ private extension PokemonDetailsScreen {
                 .font(.subheadline.weight(.semibold))
         }
     }
-
-    func typeColor(for name: String) -> Color {
-        switch name.lowercased() {
-        case "grass": return Color(red: 0.35, green: 0.62, blue: 0.38)
-        case "poison": return Color(red: 0.61, green: 0.25, blue: 0.66)
-        case "fire": return Color(red: 0.95, green: 0.44, blue: 0.23)
-        case "water": return Color(red: 0.27, green: 0.52, blue: 0.83)
-        case "electric": return Color(red: 0.99, green: 0.82, blue: 0.21)
-        case "bug": return Color(red: 0.56, green: 0.69, blue: 0.24)
-        case "flying": return Color(red: 0.59, green: 0.69, blue: 0.96)
-        case "normal": return Color(red: 0.66, green: 0.65, blue: 0.54)
-        case "fairy": return Color(red: 0.93, green: 0.63, blue: 0.92)
-        case "rock": return Color(red: 0.69, green: 0.58, blue: 0.34)
-        case "ground": return Color(red: 0.82, green: 0.71, blue: 0.38)
-        case "fighting": return Color(red: 0.77, green: 0.3, blue: 0.25)
-        case "psychic": return Color(red: 0.9, green: 0.33, blue: 0.47)
-        case "ghost": return Color(red: 0.44, green: 0.35, blue: 0.64)
-        case "ice": return Color(red: 0.53, green: 0.8, blue: 0.92)
-        case "dragon": return Color(red: 0.44, green: 0.1, blue: 0.91)
-        case "dark": return Color(red: 0.39, green: 0.33, blue: 0.28)
-        case "steel": return Color(red: 0.72, green: 0.72, blue: 0.82)
-        default:
-            return Color(.systemGray4)
-        }
-    }
 }
 
-private extension PokemonDetailsModel {
+private extension PokemonDetailsModel.Element {
     var displayName: String {
         name.capitalized
     }
@@ -290,40 +239,15 @@ private extension PokemonDetailsModel {
         let kilograms = Double(weight) / 10
         return String(format: "%.1f kg", kilograms)
     }
-
-    var encounterSourceDescription: String {
-        guard
-            let url = URL(string: locationAreaEncounters),
-            let host = url.host
-        else {
-            return locationAreaEncounters
-        }
-        return host
-    }
-}
-
-private extension PokemonMove {
-    var primaryVersionDetail: PokemonMoveVersion? {
-        versionGroupDetails.sorted { $0.order < $1.order }.first
-    }
-}
-
-private extension PokemonMoveVersion {
-    var summary: String {
-        var elements: [String] = []
-        if levelLearnedAt > 0 {
-            elements.append("Learns at level \(levelLearnedAt)")
-        }
-        elements.append(moveLearnMethod.name.replacingOccurrences(of: "-", with: " ").capitalized)
-        elements.append(versionGroup.name.replacingOccurrences(of: "-", with: " ").capitalized)
-        return elements.joined(separator: " • ")
-    }
 }
 
 #Preview {
+    @Previewable @State var pokemonStore = PokemonStore(httpClient: PreviewHTTPClient())
+    
     PokeDexOverlay {
         NavigationStack {
             PokemonDetailsScreen(pokemonId: 1)
+                .environment(pokemonStore)
         }
     }
 }
