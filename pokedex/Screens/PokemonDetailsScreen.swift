@@ -28,7 +28,7 @@ struct PokemonDetailsScreen: View {
 private extension PokemonDetailsScreen {
     @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel.Element) -> some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: 16) {
                 header(pokemon: pokemon)
                 
                 aboutSection(pokemon: pokemon)
@@ -37,15 +37,33 @@ private extension PokemonDetailsScreen {
                     statsSection(pokemon: pokemon)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
+            .background(
+                GeometryReader { proxy in
+                    ZStack(alignment: .top) {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color(.systemBackground))
+                            .frame(width: proxy.size.width, height: proxy.size.height - 115)
+                            .offset(y: 115)
+                        
+                        Image(.pokeball)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 160, height: 160)
+                            .foregroundStyle(.ultraThinMaterial.opacity(0.5))
+                            .offset(x: 55, y: -55)
+                    }
+                }
+            )
+            .padding(.horizontal, 4)
+            .padding(.vertical, 4)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(pokemon.pokemonTypes.first.flatMap { PokemonType(rawValue: $0.typeId) }?.color ?? .gray)
         .navigationTitle(pokemon.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(id: "bla", placement: .topBarTrailing) {
+            ToolbarItem(id: "number", placement: .topBarTrailing) {
                 Text(pokemon.numberText).padding(.horizontal, 8)
             }
         }
@@ -53,55 +71,30 @@ private extension PokemonDetailsScreen {
     
     @ViewBuilder func header(pokemon: PokemonDetailsModel.Element) -> some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(.thinMaterial)
-                    .frame(width: 160, height: 160)
-
-                AsyncImage(url: pokemon.imageUrl) { phase in
-                    switch phase {
-                    case .empty:
-                        ProgressView()
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 140, height: 140)
-                    case .failure:
-                        Image(systemName: "questionmark.square.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 96, height: 96)
-                            .foregroundStyle(.white.opacity(0.6))
-                    @unknown default:
-                        EmptyView()
-                    }
+            AsyncImage(url: pokemon.imageUrl) { phase in
+                switch phase {
+                case .empty:
+                    ProgressView()
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 140, height: 140)
+                case .failure:
+                    Image(systemName: "questionmark.square.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 140, height: 140)
+                        .foregroundStyle(.white.opacity(0.6))
+                @unknown default:
+                    EmptyView()
                 }
             }
-            .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 6)
-
-            VStack(spacing: 8) {
-                Text(pokemon.displayName)
-                    .font(.title.bold())
-
-                Text(pokemon.numberText)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+            
+            if !pokemon.pokemonTypes.isEmpty {
+                typeBadges(pokemon: pokemon)
             }
-
-//            if !pokemon.pokemonTypes.isEmpty {
-//                typeBadges(pokemon: pokemon)
-//            }
         }
-        .padding(.vertical, 32)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 28)
-                .fill(
-                    pokemon.pokemonTypes.first.flatMap { PokemonType(rawValue: $0.typeId) }?.color ?? .gray
-                )
-        )
-        .foregroundStyle(.white)
     }
 
     @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel.Element) -> some View {
@@ -174,24 +167,21 @@ private extension PokemonDetailsScreen {
         })
     }
 
-//    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel.Element) -> some View {
-//        HStack {
-//            ForEach(pokemon.types, id: \.type.name) { type in
-//                Text(type.type.name.capitalized)
-//                    .font(.caption.weight(.semibold))
-//                    .padding(.horizontal, 12)
-//                    .padding(.vertical, 6)
-//                    .background(
-//                        Capsule()
-//                            .fill(Color.white.opacity(0.18))
-//                    )
-//                    .overlay(
-//                        Capsule()
-//                            .stroke(Color.white.opacity(0.35))
-//                    )
-//            }
-//        }
-//    }
+    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel.Element) -> some View {
+        HStack {
+            ForEach(pokemon.pokemonTypes, id: \.typeId) { type in
+                Text(type.type.typeNames.first?.name.capitalized ?? "-")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule()
+                            .fill(PokemonType(rawValue: type.typeId)?.color ?? .gray)
+                    )
+            }
+        }
+    }
 
     func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 16) {

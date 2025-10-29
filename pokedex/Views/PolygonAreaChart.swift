@@ -76,7 +76,7 @@ struct PolygonAreaChart: View {
                 .frame(maxWidth: labelSize.width, maxHeight: labelSize.height)
             }
         }
-        .aspectRatio(1.0, contentMode: .fit)
+        .aspectRatio(1.15, contentMode: .fit)
     }
 }
 

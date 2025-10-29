@@ -10,10 +10,24 @@ import Foundation
 struct PokemonDetailsModel: Codable {
     struct Element: Codable, Identifiable {
         struct PokemonType: Codable {
+            struct ´Type´: Codable {
+                struct TypeName: Codable {
+                    let name: String
+                }
+                
+                let typeNames: [TypeName]
+                
+                enum CodingKeys: String, CodingKey {
+                    case typeNames = "typenames"
+                }
+            }
+            
             let typeId: Int
+            let type: ´Type´
             
             enum CodingKeys: String, CodingKey {
                 case typeId = "type_id"
+                case type
             }
         }
         

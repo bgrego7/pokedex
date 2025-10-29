@@ -10,6 +10,11 @@ query PokemonDetailsQuery($pokemon_id: Int!) {
     }
     pokemontypes {
       type_id
+      type {
+        typenames(where: {language_id: {_eq: 9}}) {
+          name
+        }
+      }
     }
     pokemonstats_aggregate {
       nodes {

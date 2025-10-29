@@ -16,8 +16,8 @@ extension PokemonDetailsModel {
                 weight: 69,
                 height: 7,
                 pokemonTypes: [
-                    .init(typeId: PokemonType.grass.rawValue),
-                    .init(typeId: PokemonType.poison.rawValue),
+                    .init(typeId: PokemonType.grass.rawValue, type: .init(typeNames: [.init(name: "Grass")])),
+                    .init(typeId: PokemonType.poison.rawValue, type: .init(typeNames: [.init(name: "Poison")])),
                 ],
                 sprites: [
                     .init(
