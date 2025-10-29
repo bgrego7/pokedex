@@ -38,26 +38,48 @@ struct PokemonDetailsModel: Codable {
             let ability: Ability
         }
         
-        struct PokemonStats: Codable {
-            struct Stat: Codable {
-                struct StatName: Codable {
-                    let name: String
+        struct PokemonStatsAggregate: Codable {
+            struct Node: Codable {
+                struct Stat: Codable {
+                    struct PokemonStatsAggregate: Codable {
+                        struct Aggregate: Codable {
+                            struct Max: Codable {
+                                let baseStat: Int
+                                
+                                enum CodingKeys: String, CodingKey {
+                                    case baseStat = "base_stat"
+                                }
+                            }
+                            
+                            let max: Max
+                        }
+                        
+                        let aggregate: Aggregate
+                    }
+                    
+                    struct StatName: Codable {
+                        let name: String
+                    }
+                    
+                    let pokemonStatsAggregate: PokemonStatsAggregate
+                    let statNames: [StatName]
+                    
+                    enum CodingKeys: String, CodingKey {
+                        case pokemonStatsAggregate = "pokemonstats_aggregate"
+                        case statNames = "statnames"
+                    }
                 }
                 
-                let statNames: [StatName]
+                let baseStat: Int
+                let stat: Stat
                 
                 enum CodingKeys: String, CodingKey {
-                    case statNames = "statnames"
+                    case baseStat = "base_stat"
+                    case stat
                 }
             }
             
-            let baseStat: Int
-            let stat: Stat
-            
-            enum CodingKeys: String, CodingKey {
-                case baseStat = "base_stat"
-                case stat
-            }
+            let nodes: [Node]
         }
         
         let id: Int
@@ -67,7 +89,7 @@ struct PokemonDetailsModel: Codable {
         let pokemonTypes: [PokemonType]
         let sprites: [PokemonSprites]
         let abilities: [PokemonAbility]
-        let stats: [PokemonStats]
+        let pokemonStatsAggregate: PokemonStatsAggregate
         
         enum CodingKeys: String, CodingKey {
             case id
@@ -77,7 +99,7 @@ struct PokemonDetailsModel: Codable {
             case pokemonTypes = "pokemontypes"
             case sprites = "pokemonsprites"
             case abilities = "pokemonabilities"
-            case stats = "pokemonstats"
+            case pokemonStatsAggregate = "pokemonstats_aggregate"
         }
     }
     

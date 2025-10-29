@@ -32,19 +32,22 @@ extension PokemonDetailsModel {
                         )
                     )
                 },
-                stats: [
-                    ("HP", 45),
-                    ("Attack", 49),
-                    ("Defense", 49),
-                    ("Special Attack", 65),
-                    ("Special Defense", 65),
-                    ("Speed", 45),
-                ].map {
-                    .init(
-                        baseStat: $0.1,
-                        stat: .init(statNames: [.init(name: $0.0)])
+                pokemonStatsAggregate: PokemonDetailsModel.Element.PokemonStatsAggregate(nodes: [
+                    ("HP", 45, 255),
+                    ("Attack", 49, 190),
+                    ("Defense", 49, 250),
+                    ("Special Attack", 65, 216),
+                    ("Special Defense", 65, 250),
+                    ("Speed", 45, 200),
+                ].map { row in
+                    PokemonDetailsModel.Element.PokemonStatsAggregate.Node(
+                        baseStat: row.1,
+                        stat: .init(
+                            pokemonStatsAggregate: .init(aggregate: .init(max: .init(baseStat: row.2))),
+                            statNames: [.init(name: row.0)]
+                        )
                     )
-                }
+                })
             )
         ])
     }

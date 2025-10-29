@@ -33,7 +33,7 @@ private extension PokemonDetailsScreen {
                 
                 aboutSection(pokemon: pokemon)
                 
-                if !pokemon.stats.isEmpty {
+                if !pokemon.pokemonStatsAggregate.nodes.isEmpty {
                     statsSection(pokemon: pokemon)
                 }
             }
@@ -107,11 +107,11 @@ private extension PokemonDetailsScreen {
     @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel.Element) -> some View {
         HStack {
             Spacer()
-            aboutView(icon: .weight, value: "6,9 kg", name: "Weight")
+            aboutView(icon: .weight, value: pokemon.weightFormatted, name: "Weight")
             Spacer()
             Divider()
             Spacer()
-            aboutView(icon: .straighten, value: "0,7 m", name: "Height")
+            aboutView(icon: .straighten, value: pokemon.heightFormatted, name: "Height")
             Spacer()
         }
     }
@@ -162,14 +162,14 @@ private extension PokemonDetailsScreen {
 
     @ViewBuilder func statsSection(pokemon: PokemonDetailsModel.Element) -> some View {
         PolygonAreaChart(
-            elements: pokemon.stats.map {
+            elements: pokemon.pokemonStatsAggregate.nodes.map {
                 .init(
                     name: $0.stat.statNames.first?.name
                         .replacingOccurrences(of: "Special Defense", with: "Sp. Def")
                         .replacingOccurrences(of: "Special Attack", with: "Sp. Att")
                         ?? "-",
                     value: $0.baseStat,
-                    ratioOfMax: 0.2
+                    ratioOfMax: Double($0.baseStat) / Double($0.stat.pokemonStatsAggregate.aggregate.max.baseStat)
                 )
         })
     }
