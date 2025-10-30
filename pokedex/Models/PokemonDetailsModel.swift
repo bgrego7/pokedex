@@ -96,6 +96,40 @@ struct PokemonDetailsModel: Codable {
             let nodes: [Node]
         }
         
+        struct PokemonSpecy: Codable {
+            struct EvolutionChain: Codable {
+                struct PokemonSpecies: Codable {
+                    struct Pokemon: Codable, Identifiable {
+                        let id: Int
+                        let name: String
+                        let order: Int
+                        let sprites: [PokemonSprites]
+                        
+                        enum CodingKeys: String, CodingKey {
+                            case id
+                            case name
+                            case order
+                            case sprites = "pokemonsprites"
+                        }
+                    }
+                    
+                    let pokemons: [Pokemon]
+                }
+                
+                let pokemonSpecies: [PokemonSpecies]
+                
+                enum CodingKeys: String, CodingKey {
+                    case pokemonSpecies = "pokemonspecies"
+                }
+            }
+            
+            let evolutionChain: EvolutionChain?
+            
+            enum CodingKeys: String, CodingKey {
+                case evolutionChain = "evolutionchain"
+            }
+        }
+        
         let id: Int
         let name: String
         let weight: Int
@@ -104,6 +138,7 @@ struct PokemonDetailsModel: Codable {
         let sprites: [PokemonSprites]
         let abilities: [PokemonAbility]
         let pokemonStatsAggregate: PokemonStatsAggregate
+        let pokemonSpecy: PokemonSpecy?
         
         enum CodingKeys: String, CodingKey {
             case id
@@ -114,6 +149,7 @@ struct PokemonDetailsModel: Codable {
             case sprites = "pokemonsprites"
             case abilities = "pokemonabilities"
             case pokemonStatsAggregate = "pokemonstats_aggregate"
+            case pokemonSpecy = "pokemonspecy"
         }
     }
     
@@ -124,5 +160,34 @@ extension PokemonDetailsModel.Element {
     var imageUrl: URL {
         let string = sprites.first!.primary ?? sprites.first!.fallback
         return URL(string: string)!
+    }
+    
+    var evolutionChainPokemon: [PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon] {
+        guard let species = pokemonSpecy?.evolutionChain?.pokemonSpecies else {
+            return []
+        }
+        
+        return species
+            .flatMap { $0.pokemons }
+            .sorted { $0.order < $1.order }
+    }
+}
+
+extension PokemonDetailsModel.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon {
+    var imageUrl: URL? {
+        guard let sprite = sprites.first else {
+            return nil
+        }
+        
+        let string = sprite.primary ?? sprite.fallback
+        return URL(string: string)
+    }
+    
+    var displayName: String {
+        name.capitalized
+    }
+    
+    var orderText: String {
+        String(format: "#%03d", order)
     }
 }

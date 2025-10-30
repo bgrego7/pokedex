@@ -40,5 +40,20 @@ query PokemonDetailsQuery($pokemon_id: Int!) {
         }
       }
     }
+    pokemonspecy {
+      evolutionchain {
+        pokemonspecies {
+          pokemons(limit: 1) {
+            id
+            name
+            order
+            pokemonsprites {
+              primary: sprites(path: "other.home.front_default")
+              fallback: sprites(path: "front_default")
+            }
+          }
+        }
+      }
+    }
   }
 }

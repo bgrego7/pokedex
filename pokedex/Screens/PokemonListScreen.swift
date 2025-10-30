@@ -20,21 +20,19 @@ struct PokemonListScreen: View {
     @Environment(PokemonStore.self) private var pokemonStore: PokemonStore
     
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    pokemonGrid(pokemon: filteredPokemon)
-                        .padding(.horizontal, 8)
-                    
-                    if isLoadingPage {
-                        ProgressView()
-                            .padding(.vertical, 16)
-                    }
+        ScrollView {
+            VStack(spacing: 16) {
+                pokemonGrid(pokemon: filteredPokemon)
+                    .padding(8)
+                
+                if isLoadingPage {
+                    ProgressView()
+                        .padding(.vertical, 16)
                 }
             }
-            .searchable(text: $searchText, prompt: "Search Pokémon or #")
-            .toolbar(.hidden, for: .navigationBar)
         }
+        .searchable(text: $searchText, prompt: "Search Pokémon or #")
+        .toolbar(.hidden, for: .navigationBar)
         .task {
             await loadInitialPageIfNeeded()
         }
@@ -146,7 +144,7 @@ private extension PokemonListScreen {
     PokeDexOverlay {
         NavigationStack {
             PokemonListScreen()
-                .environment(pokemonStore)
         }
+        .environment(pokemonStore)
     }
 }

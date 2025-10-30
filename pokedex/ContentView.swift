@@ -12,8 +12,10 @@ struct ContentView: View {
     @State private var pokemonStore = PokemonStore(httpClient: HTTPClient())
     var body: some View {
         PokeDexOverlay {
-            PokemonListScreen()
-                .environment(pokemonStore)
+            NavigationStack {
+                PokemonListScreen()
+            }
+            .environment(pokemonStore)
         }
     }
 }

@@ -47,7 +47,58 @@ extension PokemonDetailsModel {
                             statNames: [.init(name: row.0)]
                         )
                     )
-                })
+                }),
+                pokemonSpecy: .init(
+                    evolutionChain: .init(
+                        pokemonSpecies: [
+                            .init(
+                                pokemons: [
+                                    .init(
+                                        id: 1,
+                                        name: "bulbasaur",
+                                        order: 1,
+                                        sprites: [
+                                            .init(
+                                                primary: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/1.png",
+                                                fallback: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"
+                                            )
+                                        ]
+                                    )
+                                ]
+                            ),
+                            .init(
+                                pokemons: [
+                                    .init(
+                                        id: 2,
+                                        name: "ivysaur",
+                                        order: 2,
+                                        sprites: [
+                                            .init(
+                                                primary: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/2.png",
+                                                fallback: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/2.png"
+                                            )
+                                        ]
+                                    )
+                                ]
+                            ),
+                            .init(
+                                pokemons: [
+                                    .init(
+                                        id: 3,
+                                        name: "venusaur",
+                                        order: 3,
+                                        sprites: [
+                                            .init(
+                                                primary: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/3.png",
+                                                fallback: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/3.png"
+                                            )
+                                        ]
+                                    )
+                                ]
+                            )
+                        ]
+                    )
+                )
             )
         ])
     }

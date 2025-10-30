@@ -5,8 +5,9 @@
 //  Created by Branimir Gregov on 17.10.2025..
 //
 
-import Foundation
 import SwiftUI
+
+private typealias EvolutionPokemon = PokemonDetailsModel.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon
 
 struct PokemonDetailsScreen: View {
     let pokemonId: Int
@@ -35,6 +36,10 @@ private extension PokemonDetailsScreen {
                 
                 if !pokemon.pokemonStatsAggregate.nodes.isEmpty {
                     statsSection(pokemon: pokemon)
+                }
+                
+                if !pokemon.evolutionChainPokemon.isEmpty {
+                    evolutionSection(pokemon: pokemon)
                 }
             }
             .background(
@@ -96,7 +101,7 @@ private extension PokemonDetailsScreen {
             }
         }
     }
-
+    
     @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel.Element) -> some View {
         HStack {
             Spacer()
@@ -127,31 +132,63 @@ private extension PokemonDetailsScreen {
         }
     }
 
-//    @ViewBuilder func abilitiesSection(pokemon: PokemonDetailsModel.Element) -> some View {
-//        sectionCard(title: "Abilities") {
-//            VStack(alignment: .leading, spacing: 8) {
-//                ForEach(pokemon.abilities.sorted { $0.slot < $1.slot }, id: \.ability.name) { ability in
-//                    HStack {
-//                        Text(ability.ability.name.replacingOccurrences(of: "-", with: " ").capitalized)
-//                            .font(.subheadline.weight(.semibold))
-//
-//                        if ability.isHidden {
-//                            Text("Hidden")
-//                                .font(.caption2.weight(.semibold))
-//                                .padding(.horizontal, 8)
-//                                .padding(.vertical, 4)
-//                                .background(Capsule().fill(Color(.systemGray5)))
-//                        }
-//
-//                        Spacer()
-//                        Text("#\(ability.slot)")
-//                            .font(.caption)
-//                            .foregroundStyle(.secondary)
-//                    }
-//                }
-//            }
-//        }
-//    }
+    @ViewBuilder func evolutionSection(pokemon: PokemonDetailsModel.Element) -> some View {
+        let evolutions = pokemon.evolutionChainPokemon
+        
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 16) {
+                ForEach(Array(evolutions.enumerated()), id: \.element.id) { index, evolution in
+                    NavigationLink(destination: PokemonDetailsScreen(pokemonId: evolution.id)) {
+                        evolutionCard(evolution: evolution, isCurrent: evolution.id == pokemon.id)
+                    }
+                    
+                    if index < evolutions.count - 1 {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .offset(y: -24)
+                    }
+                }
+            }
+            .padding(8)
+        }
+    }
+    
+    @ViewBuilder func evolutionCard(evolution: EvolutionPokemon, isCurrent: Bool) -> some View {
+        VStack(spacing: 8) {
+            AsyncImage(url: evolution.imageUrl) { phase in
+                switch phase {
+                case .empty:
+                    ProgressView()
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFit()
+                case .failure:
+                    Image(systemName: "questionmark.square.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundStyle(.white.opacity(0.6))
+                @unknown default:
+                    EmptyView()
+                }
+            }
+            .frame(width: 96, height: 96)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isCurrent ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground))
+            )
+            
+            Text(evolution.displayName)
+                .font(.subheadline.weight(isCurrent ? .bold : .semibold))
+                .foregroundStyle(isCurrent ? Color.accentColor : Color.primary)
+            
+            Text(evolution.orderText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 4)
+    }
 
     @ViewBuilder func statsSection(pokemon: PokemonDetailsModel.Element) -> some View {
         PolygonAreaChart(
@@ -193,7 +230,7 @@ private extension PokemonDetailsScreen {
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: 8)
                 .fill(Color(.secondarySystemBackground))
                 .shadow(radius: 5)
         )
@@ -237,7 +274,7 @@ private extension PokemonDetailsModel.Element {
     PokeDexOverlay {
         NavigationStack {
             PokemonDetailsScreen(pokemonId: 1)
-                .environment(pokemonStore)
         }
+        .environment(pokemonStore)
     }
 }
