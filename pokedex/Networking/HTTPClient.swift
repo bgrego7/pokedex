@@ -10,12 +10,12 @@ import Foundation
 final class HTTPClient: HTTPClientProtocol {
     let graphQLURL: URL = URL(string: "https://graphql.pokeapi.co/v1beta2")!
     
-    func getPokemonList() async -> PokemonListModel {
+    func getPokemonList(limit: Int, offset: Int) async -> PokemonListModel {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
                 queryFilename: "PokemonListQuery",
-                variables: ["limit": 10, "offset": 0]
+                variables: ["limit": limit, "offset": offset]
             )
             let (data, _) = try await URLSession.shared.data(for: request)
             return try data.decodeGraphQL()

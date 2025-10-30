@@ -11,8 +11,8 @@ struct PreviewHTTPClient: HTTPClientProtocol {
     private let primaryImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/"
     private let fallbackImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
     
-    func getPokemonList() async -> PokemonListModel {
-        PokemonListModel(pokemon: [
+    func getPokemonList(limit: Int, offset: Int) async -> PokemonListModel {
+        let allPokemon: [PokemonListModel.Element] = [
             PokemonListModel.Element(
                 id: 1,
                 name: "bulbasaur",
@@ -57,11 +57,12 @@ struct PreviewHTTPClient: HTTPClientProtocol {
                     )
                 ]
             ),
-        ])
+        ]
+        let page = Array(allPokemon.dropFirst(offset).prefix(limit))
+        return PokemonListModel(pokemon: page)
     }
 
     func getPokemon(id: Int) async -> PokemonDetailsModel? {
         PokemonDetailsModel.preview
     }
 }
-
