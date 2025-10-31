@@ -1,5 +1,5 @@
 //
-//  pokedexUITests.swift
+//  PokedexUITests.swift
 //  pokedexUITests
 //
 //  Created by Branimir Gregov on 15.10.2025..
@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class pokedexUITests: XCTestCase {
+final class PokedexUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUpWithError() throws {

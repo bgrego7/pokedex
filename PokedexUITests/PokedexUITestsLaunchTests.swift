@@ -1,5 +1,5 @@
 //
-//  pokedexUITestsLaunchTests.swift
+//  PokedexUITestsLaunchTests.swift
 //  pokedexUITests
 //
 //  Created by Branimir Gregov on 15.10.2025..
@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class pokedexUITestsLaunchTests: XCTestCase {
+final class PokedexUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

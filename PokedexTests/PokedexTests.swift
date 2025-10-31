@@ -1,5 +1,5 @@
 //
-//  pokedexTests.swift
+//  PokedexTests.swift
 //  pokedexTests
 //
 //  Created by Branimir Gregov on 15.10.2025..

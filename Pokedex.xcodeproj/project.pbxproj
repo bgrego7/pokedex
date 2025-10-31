@@ -24,25 +24,25 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		4AC3F1482E9FB24500EF0CB4 /* pokedex.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = pokedex.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		4AC3F1572E9FB24700EF0CB4 /* pokedexTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = pokedexTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		4AC3F1612E9FB24700EF0CB4 /* pokedexUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = pokedexUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4AC3F1482E9FB24500EF0CB4 /* Pokedex.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pokedex.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4AC3F1572E9FB24700EF0CB4 /* PokedexTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PokedexTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4AC3F1612E9FB24700EF0CB4 /* PokedexUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PokedexUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		4AC3F14A2E9FB24500EF0CB4 /* pokedex */ = {
+		4AC3F14A2E9FB24500EF0CB4 /* Pokedex */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pokedex;
+			path = Pokedex;
 			sourceTree = "<group>";
 		};
-		4AC3F15A2E9FB24700EF0CB4 /* pokedexTests */ = {
+		4AC3F15A2E9FB24700EF0CB4 /* PokedexTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pokedexTests;
+			path = PokedexTests;
 			sourceTree = "<group>";
 		};
-		4AC3F1642E9FB24700EF0CB4 /* pokedexUITests */ = {
+		4AC3F1642E9FB24700EF0CB4 /* PokedexUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pokedexUITests;
+			path = PokedexUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,9 +75,9 @@
 		4AC3F13F2E9FB24500EF0CB4 = {
 			isa = PBXGroup;
 			children = (
-				4AC3F14A2E9FB24500EF0CB4 /* pokedex */,
-				4AC3F15A2E9FB24700EF0CB4 /* pokedexTests */,
-				4AC3F1642E9FB24700EF0CB4 /* pokedexUITests */,
+				4AC3F14A2E9FB24500EF0CB4 /* Pokedex */,
+				4AC3F15A2E9FB24700EF0CB4 /* PokedexTests */,
+				4AC3F1642E9FB24700EF0CB4 /* PokedexUITests */,
 				4AC3F1492E9FB24500EF0CB4 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,9 +85,9 @@
 		4AC3F1492E9FB24500EF0CB4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4AC3F1482E9FB24500EF0CB4 /* pokedex.app */,
-				4AC3F1572E9FB24700EF0CB4 /* pokedexTests.xctest */,
-				4AC3F1612E9FB24700EF0CB4 /* pokedexUITests.xctest */,
+				4AC3F1482E9FB24500EF0CB4 /* Pokedex.app */,
+				4AC3F1572E9FB24700EF0CB4 /* PokedexTests.xctest */,
+				4AC3F1612E9FB24700EF0CB4 /* PokedexUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,9 +95,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		4AC3F1472E9FB24500EF0CB4 /* pokedex */ = {
+		4AC3F1472E9FB24500EF0CB4 /* Pokedex */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4AC3F16B2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedex" */;
+			buildConfigurationList = 4AC3F16B2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "Pokedex" */;
 			buildPhases = (
 				4AC3F1442E9FB24500EF0CB4 /* Sources */,
 				4AC3F1452E9FB24500EF0CB4 /* Frameworks */,
@@ -108,18 +108,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				4AC3F14A2E9FB24500EF0CB4 /* pokedex */,
+				4AC3F14A2E9FB24500EF0CB4 /* Pokedex */,
 			);
-			name = pokedex;
+			name = Pokedex;
 			packageProductDependencies = (
 			);
 			productName = pokedex;
-			productReference = 4AC3F1482E9FB24500EF0CB4 /* pokedex.app */;
+			productReference = 4AC3F1482E9FB24500EF0CB4 /* Pokedex.app */;
 			productType = "com.apple.product-type.application";
 		};
-		4AC3F1562E9FB24700EF0CB4 /* pokedexTests */ = {
+		4AC3F1562E9FB24700EF0CB4 /* PokedexTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4AC3F16E2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedexTests" */;
+			buildConfigurationList = 4AC3F16E2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "PokedexTests" */;
 			buildPhases = (
 				4AC3F1532E9FB24700EF0CB4 /* Sources */,
 				4AC3F1542E9FB24700EF0CB4 /* Frameworks */,
@@ -131,18 +131,18 @@
 				4AC3F1592E9FB24700EF0CB4 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				4AC3F15A2E9FB24700EF0CB4 /* pokedexTests */,
+				4AC3F15A2E9FB24700EF0CB4 /* PokedexTests */,
 			);
-			name = pokedexTests;
+			name = PokedexTests;
 			packageProductDependencies = (
 			);
 			productName = pokedexTests;
-			productReference = 4AC3F1572E9FB24700EF0CB4 /* pokedexTests.xctest */;
+			productReference = 4AC3F1572E9FB24700EF0CB4 /* PokedexTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		4AC3F1602E9FB24700EF0CB4 /* pokedexUITests */ = {
+		4AC3F1602E9FB24700EF0CB4 /* PokedexUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4AC3F1712E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedexUITests" */;
+			buildConfigurationList = 4AC3F1712E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "PokedexUITests" */;
 			buildPhases = (
 				4AC3F15D2E9FB24700EF0CB4 /* Sources */,
 				4AC3F15E2E9FB24700EF0CB4 /* Frameworks */,
@@ -154,13 +154,13 @@
 				4AC3F1632E9FB24700EF0CB4 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				4AC3F1642E9FB24700EF0CB4 /* pokedexUITests */,
+				4AC3F1642E9FB24700EF0CB4 /* PokedexUITests */,
 			);
-			name = pokedexUITests;
+			name = PokedexUITests;
 			packageProductDependencies = (
 			);
 			productName = pokedexUITests;
-			productReference = 4AC3F1612E9FB24700EF0CB4 /* pokedexUITests.xctest */;
+			productReference = 4AC3F1612E9FB24700EF0CB4 /* PokedexUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -186,7 +186,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 4AC3F1432E9FB24500EF0CB4 /* Build configuration list for PBXProject "pokedex" */;
+			buildConfigurationList = 4AC3F1432E9FB24500EF0CB4 /* Build configuration list for PBXProject "Pokedex" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -200,9 +200,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4AC3F1472E9FB24500EF0CB4 /* pokedex */,
-				4AC3F1562E9FB24700EF0CB4 /* pokedexTests */,
-				4AC3F1602E9FB24700EF0CB4 /* pokedexUITests */,
+				4AC3F1472E9FB24500EF0CB4 /* Pokedex */,
+				4AC3F1562E9FB24700EF0CB4 /* PokedexTests */,
+				4AC3F1602E9FB24700EF0CB4 /* PokedexUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -258,12 +258,12 @@
 /* Begin PBXTargetDependency section */
 		4AC3F1592E9FB24700EF0CB4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 4AC3F1472E9FB24500EF0CB4 /* pokedex */;
+			target = 4AC3F1472E9FB24500EF0CB4 /* Pokedex */;
 			targetProxy = 4AC3F1582E9FB24700EF0CB4 /* PBXContainerItemProxy */;
 		};
 		4AC3F1632E9FB24700EF0CB4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 4AC3F1472E9FB24500EF0CB4 /* pokedex */;
+			target = 4AC3F1472E9FB24500EF0CB4 /* Pokedex */;
 			targetProxy = 4AC3F1622E9FB24700EF0CB4 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -490,7 +490,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/pokedex.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/pokedex";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pokedex.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pokedex";
 			};
 			name = Debug;
 		};
@@ -516,7 +516,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/pokedex.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/pokedex";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pokedex.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pokedex";
 			};
 			name = Release;
 		};
@@ -571,7 +571,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		4AC3F1432E9FB24500EF0CB4 /* Build configuration list for PBXProject "pokedex" */ = {
+		4AC3F1432E9FB24500EF0CB4 /* Build configuration list for PBXProject "Pokedex" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4AC3F1692E9FB24700EF0CB4 /* Debug */,
@@ -580,7 +580,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4AC3F16B2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedex" */ = {
+		4AC3F16B2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "Pokedex" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4AC3F16C2E9FB24700EF0CB4 /* Debug */,
@@ -589,7 +589,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4AC3F16E2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedexTests" */ = {
+		4AC3F16E2E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "PokedexTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4AC3F16F2E9FB24700EF0CB4 /* Debug */,
@@ -598,7 +598,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4AC3F1712E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "pokedexUITests" */ = {
+		4AC3F1712E9FB24700EF0CB4 /* Build configuration list for PBXNativeTarget "PokedexUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4AC3F1722E9FB24700EF0CB4 /* Debug */,
