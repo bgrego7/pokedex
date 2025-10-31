@@ -7,38 +7,68 @@
 
 import SwiftUI
 
-private typealias EvolutionPokemon = PokemonDetailsModel.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon
+private typealias EvolutionPokemon = PokemonDetails.Evolution
 
 struct PokemonDetailsScreen: View {
     let pokemonId: Int
-    @State private var pokemon: PokemonDetailsModel.Element?
+    @State private var pokemon: PokemonDetails?
+    @State private var loadError: PokemonStore.PokemonStoreError?
     
     @Environment(PokemonStore.self) private var pokemonStore: PokemonStore
 
     var body: some View {
-        if let pokemon {
-            pokemonDetails(pokemon: pokemon)
-        } else {
-            ProgressView()
-                .task { pokemon = await pokemonStore.getPokemon(id: pokemonId)?.pokemon.first }
+        VStack {
+            if let pokemon {
+                pokemonDetails(pokemon: pokemon)
+            } else if let error = loadError {
+                errorState(error: error)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            await loadIfNeeded()
+        }
+        .alert(
+            "Something went wrong",
+            isPresented: .init(
+                get: { loadError != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        loadError = nil
+                    }
+                }
+            ),
+            presenting: loadError
+        ) { error in
+            Button("Close", role: .cancel) {
+                loadError = nil
+            }
+            Button("Retry") {
+                Task {
+                    await loadIfNeeded(force: true)
+                }
+            }
+        } message: { error in
+            Text(error.errorDescription ?? "Please try again later.")
         }
     }
 }
 
 // MARK: - View builders -
 private extension PokemonDetailsScreen {
-    @ViewBuilder func pokemonDetails(pokemon: PokemonDetailsModel.Element) -> some View {
+    @ViewBuilder func pokemonDetails(pokemon: PokemonDetails) -> some View {
         ScrollView {
             VStack(spacing: 16) {
                 header(pokemon: pokemon)
                 
                 aboutSection(pokemon: pokemon)
                 
-                if !pokemon.pokemonStatsAggregate.nodes.isEmpty {
+                if !pokemon.stats.isEmpty {
                     statsSection(pokemon: pokemon)
                 }
                 
-                if !pokemon.evolutionChainPokemon.isEmpty {
+                if !pokemon.evolutions.isEmpty {
                     evolutionSection(pokemon: pokemon)
                 }
             }
@@ -64,7 +94,7 @@ private extension PokemonDetailsScreen {
             .padding(.vertical, 4)
             .frame(maxWidth: .infinity)
         }
-        .background(pokemon.pokemonTypes.first.flatMap { PokemonType(rawValue: $0.typeId) }?.color ?? .gray)
+        .background(pokemon.primaryTypeColor)
         .navigationTitle(pokemon.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -74,7 +104,7 @@ private extension PokemonDetailsScreen {
         }
     }
     
-    @ViewBuilder func header(pokemon: PokemonDetailsModel.Element) -> some View {
+    @ViewBuilder func header(pokemon: PokemonDetails) -> some View {
         VStack(spacing: 16) {
             AsyncImage(url: pokemon.imageUrl) { phase in
                 switch phase {
@@ -96,20 +126,20 @@ private extension PokemonDetailsScreen {
                 }
             }
             
-            if !pokemon.pokemonTypes.isEmpty {
+            if !pokemon.types.isEmpty {
                 typeBadges(pokemon: pokemon)
             }
         }
     }
     
-    @ViewBuilder func aboutSection(pokemon: PokemonDetailsModel.Element) -> some View {
+    @ViewBuilder func aboutSection(pokemon: PokemonDetails) -> some View {
         HStack {
             Spacer()
-            aboutView(icon: .weight, value: pokemon.weightFormatted, name: "Weight")
+            aboutView(icon: .weight, value: pokemon.weightText, name: "Weight")
             Spacer()
             Divider()
             Spacer()
-            aboutView(icon: .straighten, value: pokemon.heightFormatted, name: "Height")
+            aboutView(icon: .straighten, value: pokemon.heightText, name: "Height")
             Spacer()
         }
     }
@@ -132,8 +162,8 @@ private extension PokemonDetailsScreen {
         }
     }
 
-    @ViewBuilder func evolutionSection(pokemon: PokemonDetailsModel.Element) -> some View {
-        let evolutions = pokemon.evolutionChainPokemon
+    @ViewBuilder func evolutionSection(pokemon: PokemonDetails) -> some View {
+        let evolutions = pokemon.evolutions
         
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 16) {
@@ -192,31 +222,25 @@ private extension PokemonDetailsScreen {
         .accessibilityIdentifier("evolution-card")
     }
 
-    @ViewBuilder func statsSection(pokemon: PokemonDetailsModel.Element) -> some View {
+    @ViewBuilder func statsSection(pokemon: PokemonDetails) -> some View {
         PolygonAreaChart(
-            elements: pokemon.pokemonStatsAggregate.nodes.map {
-                .init(
-                    name: $0.stat.statNames.first?.name
-                        .replacingOccurrences(of: "Special Defense", with: "Sp. Def")
-                        .replacingOccurrences(of: "Special Attack", with: "Sp. Att")
-                        ?? "-",
-                    value: $0.baseStat,
-                    ratioOfMax: Double($0.baseStat) / Double($0.stat.pokemonStatsAggregate.aggregate.max.baseStat)
-                )
-        })
+            elements: pokemon.stats.map {
+                .init(name: $0.name, value: $0.value, ratioOfMax: $0.ratioOfMax)
+            }
+        )
     }
 
-    @ViewBuilder func typeBadges(pokemon: PokemonDetailsModel.Element) -> some View {
+    @ViewBuilder func typeBadges(pokemon: PokemonDetails) -> some View {
         HStack {
-            ForEach(pokemon.pokemonTypes, id: \.typeId) { type in
-                Text(type.type.typeNames.first?.name.capitalized ?? "-")
+            ForEach(pokemon.types) { type in
+                Text(type.displayName)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(
                         Capsule()
-                            .fill(PokemonType(rawValue: type.typeId)?.color ?? .gray)
+                            .fill(type.color)
                     )
             }
         }
@@ -250,23 +274,37 @@ private extension PokemonDetailsScreen {
     }
 }
 
-private extension PokemonDetailsModel.Element {
-    var displayName: String {
-        name.capitalized
+private extension PokemonDetailsScreen {
+    @MainActor
+    func loadIfNeeded(force: Bool = false) async {
+        guard force || (pokemon == nil && loadError == nil) else { return }
+        
+        do {
+            pokemon = try await pokemonStore.getPokemon(id: pokemonId)
+        } catch let error as PokemonStore.PokemonStoreError {
+            loadError = error
+        } catch {
+            loadError = .unknown(error)
+        }
     }
-
-    var numberText: String {
-        String(format: "#%03d", id)
-    }
-
-    var heightFormatted: String {
-        let meters = Double(height) / 10
-        return String(format: "%.1f m", meters)
-    }
-
-    var weightFormatted: String {
-        let kilograms = Double(weight) / 10
-        return String(format: "%.1f kg", kilograms)
+    
+    @ViewBuilder
+    func errorState(error: PokemonStore.PokemonStoreError) -> some View {
+        ContentUnavailableView(
+            label: {
+                Label("Unable to load Pokémon", systemImage: "exclamationmark.triangle")
+            },
+            description: {
+                Text(error.errorDescription ?? "Please try again later.")
+            },
+            actions: {
+                Button("Retry") {
+                    Task {
+                        await loadIfNeeded(force: true)
+                    }
+                }
+            }
+        )
     }
 }
 

@@ -24,3 +24,9 @@ extension PokemonListModel.Element {
         )
     }
 }
+
+extension PokemonSummary {
+    static var preview: Self {
+        PokemonSummary(dto: .preview)
+    }
+}

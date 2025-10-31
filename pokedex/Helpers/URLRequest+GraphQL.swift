@@ -9,7 +9,7 @@ import Foundation
 
 extension URLRequest {
     enum GraphQLRequestError: Error {
-        case missingGraohQLFile
+        case missingGraphQLFile
     }
     
     static func graphQL(
@@ -19,7 +19,7 @@ extension URLRequest {
         variables: [String: Any]? = nil
     ) throws -> Self {
         guard let graphQueryFileUrl = Bundle.main.url(forResource: queryFilename, withExtension: "graphql") else {
-            throw GraphQLRequestError.missingGraohQLFile
+            throw GraphQLRequestError.missingGraphQLFile
         }
         
         var request = URLRequest(url: url)

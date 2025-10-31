@@ -31,4 +31,53 @@ final class pokedexUITests: XCTestCase {
         let evolutionCardQuery = app.buttons.matching(identifier: "evolution-card")
         XCTAssertEqual(evolutionCardQuery.count, 3)
     }
+    
+    func testPaginationLoadsNextPage() {
+        app.launch()
+        
+        XCTAssertTrue(app.buttons["#001, Bulbasaur"].waitForExistence(timeout: 5))
+        
+        let target = app.buttons["#025, Pikachu"]
+        var attempts = 0
+        while !target.exists && attempts < 6 {
+            app.swipeUp()
+            attempts += 1
+        }
+        
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+    }
+    
+    func testSearchCancellationRestoresList() {
+        app.launch()
+        
+        let searchField = app.searchFields["Search Pokémon or #"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Pikachu")
+        
+        let pikachuButton = app.buttons["#025, Pikachu"]
+        XCTAssertTrue(pikachuButton.waitForExistence(timeout: 5))
+        
+        searchField.buttons["Clear text"].tap()
+        
+        let bulbasaurButton = app.buttons["#001, Bulbasaur"]
+        XCTAssertTrue(bulbasaurButton.waitForExistence(timeout: 5))
+    }
+    
+    func testDetailsScreenShowsCoreStats() {
+        app.launch()
+        
+        let bulbasaurButton = app.buttons["#001, Bulbasaur"]
+        XCTAssertTrue(bulbasaurButton.waitForExistence(timeout: 5))
+        bulbasaurButton.tap()
+        
+        let weightLabel = app.staticTexts["Weight"]
+        XCTAssertTrue(weightLabel.waitForExistence(timeout: 5))
+        
+        let grassBadge = app.staticTexts["Grass"]
+        XCTAssertTrue(grassBadge.waitForExistence(timeout: 5))
+        
+        let statsLabel = app.staticTexts["Sp. Att"]
+        XCTAssertTrue(statsLabel.waitForExistence(timeout: 5))
+    }
 }

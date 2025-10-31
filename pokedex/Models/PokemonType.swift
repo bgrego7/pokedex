@@ -57,4 +57,8 @@ extension PokemonType {
         default: .gray
         }
     }
+    
+    var displayName: String {
+        String(describing: self).capitalized
+    }
 }

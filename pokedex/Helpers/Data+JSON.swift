@@ -10,10 +10,10 @@ import Foundation
 extension Data {
     func decodeJson<T: Decodable>(
         _ type: T.Type = T.self,
-        keyDecodingStratefy: JSONDecoder.KeyDecodingStrategy = .convertFromSnakeCase
+        keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy = .convertFromSnakeCase
     ) throws -> T {
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = keyDecodingStratefy
+        decoder.keyDecodingStrategy = keyDecodingStrategy
         return try decoder.decode(type, from: self)
     }
 }

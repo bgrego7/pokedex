@@ -10,14 +10,14 @@ import SwiftUI
 struct PokemonListScreen: View {
     private let pageSize = 24
     
-    @State private var pokemon: [PokemonListModel.Element] = []
-    @State private var searchResults: [PokemonListModel.Element] = []
+    @State private var pokemon: [PokemonSummary] = []
+    @State private var searchResults: [PokemonSummary] = []
     @State private var searchText = ""
-    @State private var selectedType: PokemonType?
     @State private var isSearching = false
     @State private var isLoadingPage = false
     @State private var hasMorePages = true
     @State private var nextOffset = 0
+    @State private var loadError: PokemonStore.PokemonStoreError?
     
     @Environment(PokemonStore.self) private var pokemonStore: PokemonStore
     
@@ -45,28 +45,40 @@ struct PokemonListScreen: View {
         .task(id: searchText) {
             await searchIfNeeded()
         }
+        .alert(
+            "Something went wrong",
+            isPresented: .init(
+                get: { loadError != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        loadError = nil
+                    }
+                }
+            ),
+            presenting: loadError
+        ) { _ in
+            Button("Retry") {
+                loadError = nil
+                Task {
+                    if isSearchActive {
+                        await searchIfNeeded()
+                    } else {
+                        await loadNextPage()
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {
+                loadError = nil
+            }
+        } message: { error in
+            Text(error.errorDescription ?? "Please try again later.")
+        }
     }
 }
 
 // MARK: - View builders -
 private extension PokemonListScreen {
-    @ViewBuilder func heroSection(visibleCount: Int, totalCount: Int) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Welcome back, Trainer")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-            
-            Text("Catch them all")
-                .font(.largeTitle.bold())
-            
-            Text("\(visibleCount) of \(totalCount) Pokémon loaded")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    @ViewBuilder func pokemonGrid(pokemon: [PokemonListModel.Element]) -> some View {
+    @ViewBuilder func pokemonGrid(pokemon: [PokemonSummary]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
             ForEach(pokemon) { entry in
                 NavigationLink(destination: PokemonDetailsScreen(pokemonId: entry.id)) {
@@ -98,7 +110,7 @@ private extension PokemonListScreen {
 
 // MARK: - Helpers -
 private extension PokemonListScreen {
-    var filteredPokemon: [PokemonListModel.Element] {
+    var filteredPokemon: [PokemonSummary] {
         isSearchActive ? searchResults : pokemon
     }
     
@@ -111,7 +123,7 @@ private extension PokemonListScreen {
     }
     
     @MainActor
-    func loadMoreIfNeeded(for entry: PokemonListModel.Element) async {
+    func loadMoreIfNeeded(for entry: PokemonSummary) async {
         guard !isSearchActive, hasMorePages, !isLoadingPage else { return }
         guard let index = pokemon.firstIndex(where: { $0.id == entry.id }) else { return }
         
@@ -128,16 +140,22 @@ private extension PokemonListScreen {
         isLoadingPage = true
         defer { isLoadingPage = false }
         
-        let page = await pokemonStore.getPokemonList(limit: pageSize, offset: nextOffset).pokemon
-        
-        if page.isEmpty {
-            hasMorePages = false
-        } else {
-            let existingIDs = Set(pokemon.map(\.id))
-            let newEntries = page.filter { !existingIDs.contains($0.id) }
-            pokemon.append(contentsOf: newEntries)
-            nextOffset += page.count
-            hasMorePages = page.count == pageSize
+        do {
+            let page = try await pokemonStore.getPokemonList(limit: pageSize, offset: nextOffset)
+            
+            if page.isEmpty {
+                hasMorePages = false
+            } else {
+                let existingIDs = Set(pokemon.map(\.id))
+                let newEntries = page.filter { !existingIDs.contains($0.id) }
+                pokemon.append(contentsOf: newEntries)
+                nextOffset += page.count
+                hasMorePages = page.count == pageSize
+            }
+        } catch let error as PokemonStore.PokemonStoreError {
+            loadError = error
+        } catch {
+            loadError = .unknown(error)
         }
     }
     
@@ -154,9 +172,15 @@ private extension PokemonListScreen {
         isSearching = true
         defer { isSearching = false }
         
-        let response = await pokemonStore.searchPokemon(query: trimmedSearch)
-        if Task.isCancelled { return }
-        searchResults = response.pokemon
+        do {
+            let response = try await pokemonStore.searchPokemon(query: trimmedSearch)
+            if Task.isCancelled { return }
+            searchResults = response
+        } catch let error as PokemonStore.PokemonStoreError {
+            loadError = error
+        } catch {
+            loadError = .unknown(error)
+        }
     }
     
     var isSearchActive: Bool {

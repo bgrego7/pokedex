@@ -6,11 +6,13 @@
 //
 
 import Foundation
+import OSLog
 
 final class HTTPClient: HTTPClientProtocol {
     let graphQLURL: URL = URL(string: "https://graphql.pokeapi.co/v1beta2")!
+    private let logger = Logger(subsystem: "pokedex", category: "HTTPClient")
     
-    func getPokemonList(limit: Int, offset: Int) async -> PokemonListModel {
+    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -20,12 +22,12 @@ final class HTTPClient: HTTPClientProtocol {
             let (data, _) = try await URLSession.shared.data(for: request)
             return try data.decodeGraphQL()
         } catch {
-            print("Error fetching pokemon list: \(error)")
-            return PokemonListModel(pokemon: [])
+            logger.error("Failed to fetch pokemon list: \(error, privacy: .public)")
+            throw error
         }
     }
     
-    func searchPokemon(query: String) async -> PokemonListModel {
+    func searchPokemon(query: String) async throws -> PokemonListModel {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -35,12 +37,12 @@ final class HTTPClient: HTTPClientProtocol {
             let (data, _) = try await URLSession.shared.data(for: request)
             return try data.decodeGraphQL()
         } catch {
-            print("Error searching pokemon: \(error)")
-            return PokemonListModel(pokemon: [])
+            logger.error("Failed to search pokemon with query '\(query, privacy: .public)': \(error, privacy: .public)")
+            throw error
         }
     }
     
-    func getPokemon(id: Int) async -> PokemonDetailsModel? {
+    func getPokemon(id: Int) async throws -> PokemonDetailsModel? {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -50,8 +52,8 @@ final class HTTPClient: HTTPClientProtocol {
             let (data, _) = try await URLSession.shared.data(for: request)
             return try data.decodeGraphQL()
         } catch {
-            print("Error fetching pokemon details: \(error)")
-            return nil
+            logger.error("Failed to fetch pokemon details for id \(id, privacy: .public): \(error, privacy: .public)")
+            throw error
         }
     }
 }

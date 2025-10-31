@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PokemonCard: View {
-    let pokemon: PokemonListModel.Element
+    let pokemon: PokemonSummary
     
     var body: some View {
         AsyncImage(url: pokemon.imageUrl) { image in
@@ -61,7 +61,7 @@ struct PokemonCard: View {
                 .padding(4)
                 .offset(y: -4)
                 
-                Text(pokemon.name.capitalized)
+                Text(pokemon.displayName)
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
