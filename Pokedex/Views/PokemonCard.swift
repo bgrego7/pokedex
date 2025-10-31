@@ -12,12 +12,12 @@ struct PokemonCard: View {
     
     var body: some View {
         AsyncImage(url: pokemon.imageUrl) { image in
-            let averageColor: Color? = pokemon.cardColor //image.image?.averageColor()
-            let gradientColors: [Color] = if let averageColor {
+            let cardColor: Color? = pokemon.cardColor
+            let gradientColors: [Color] = if let cardColor {
                 [
-                    averageColor.exposureAdjust(0.65),
-                    averageColor.exposureAdjust(0.1),
-                    averageColor.exposureAdjust(-0.2),
+                    cardColor.exposureAdjust(0.65),
+                    cardColor.exposureAdjust(0.1),
+                    cardColor.exposureAdjust(-0.2),
                 ]
             } else {
                 [Color(.systemGray4), Color(.systemGray2)]

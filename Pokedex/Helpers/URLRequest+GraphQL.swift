@@ -28,11 +28,13 @@ extension URLRequest {
         request.setValue("application/graphql-response+json, application/json;q=0.9", forHTTPHeaderField: "Accept")
         let query = try String(contentsOf: graphQueryFileUrl, encoding: .utf8)
         
-        let json: [String: Any?] = [
+        let jsonWithOptionals: [String: Any?] = [
             "query": query,
             "variables": variables,
             "operationName": operationName
         ]
+        
+        let json = jsonWithOptionals.compactMapValues(\.self)
     
         let data = try JSONSerialization.data(withJSONObject: json, options: [])
         request.httpBody = data
