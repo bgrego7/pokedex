@@ -5,11 +5,11 @@
 //  Created by Branimir Gregov on 15.10.2025..
 //
 
+import Foundation
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @State private var pokemonStore = PokemonStore(httpClient: HTTPClient())
+    @State private var pokemonStore = ContentView.makePokemonStore()
     var body: some View {
         PokeDexOverlay {
             NavigationStack {
@@ -17,6 +17,17 @@ struct ContentView: View {
             }
             .environment(pokemonStore)
         }
+    }
+}
+
+private extension ContentView {
+    static func makePokemonStore() -> PokemonStore {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--use-preview-http-client") {
+            return PokemonStore(httpClient: PreviewHTTPClient())
+        }
+        
+        return PokemonStore(httpClient: HTTPClient())
     }
 }
 

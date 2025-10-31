@@ -188,6 +188,8 @@ private extension PokemonDetailsScreen {
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("evolution-card")
     }
 
     @ViewBuilder func statsSection(pokemon: PokemonDetailsModel.Element) -> some View {
