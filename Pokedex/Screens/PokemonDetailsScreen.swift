@@ -5,6 +5,7 @@
 //  Created by Branimir Gregov on 17.10.2025..
 //
 
+import SwiftData
 import SwiftUI
 
 private typealias EvolutionPokemon = PokemonDetails.Evolution
@@ -309,12 +310,13 @@ private extension PokemonDetailsScreen {
 }
 
 #Preview {
-    @Previewable @State var pokemonStore = PokemonStore(httpClient: PreviewHTTPClient())
+    @Previewable @State var dependencies = PokemonStorePreviewDependencies()
     
-    PokeDexOverlay {
+    return PokeDexOverlay {
         NavigationStack {
             PokemonDetailsScreen(pokemonId: 1)
         }
-        .environment(pokemonStore)
+        .environment(dependencies.store)
     }
+    .modelContainer(dependencies.container)
 }

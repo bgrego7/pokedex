@@ -5,6 +5,7 @@
 //  Created by Branimir Gregov on 16.10.2025..
 //
 
+import SwiftData
 import SwiftUI
 
 struct PokemonListScreen: View {
@@ -189,12 +190,13 @@ private extension PokemonListScreen {
 }
 
 #Preview {
-    @Previewable @State var pokemonStore = PokemonStore(httpClient: PreviewHTTPClient())
+    @Previewable @State var dependencies = PokemonStorePreviewDependencies()
     
-    PokeDexOverlay {
+    return PokeDexOverlay {
         NavigationStack {
             PokemonListScreen()
         }
-        .environment(pokemonStore)
+        .environment(dependencies.store)
     }
+    .modelContainer(dependencies.container)
 }

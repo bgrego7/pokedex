@@ -10,9 +10,12 @@ import SwiftData
 
 @main
 struct PokedexApp: App {
+    private let modelContainer = PokemonCache.makeContainer()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(modelContainer)
     }
 }

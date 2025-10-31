@@ -5,6 +5,7 @@
 //  Created by Branimir Gregov on 15.10.2025..
 //
 
+import SwiftData
 import XCTest
 @testable import Pokedex
 
@@ -13,14 +14,20 @@ import XCTest
 final class PokemonStoreTests: XCTestCase {
     private var subject: PokemonStore!
     private var httpClient: HTTPClientMock!
+    private var container: ModelContainer!
+    private var modelContext: ModelContext!
     
     override func setUp() {
         super.setUp()
+        container = PokemonCache.makeContainer(isStoredInMemoryOnly: true)
+        modelContext = ModelContext(container)
         httpClient = HTTPClientMock()
-        subject = PokemonStore(httpClient: httpClient)
+        subject = PokemonStore(httpClient: httpClient, modelContext: modelContext)
     }
     
     override func tearDown() {
+        container = nil
+        modelContext = nil
         httpClient = nil
         subject = nil
         super.tearDown()
@@ -118,6 +125,44 @@ final class PokemonStoreTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
+    
+    func test_whenListIsCached_andClientFails_expectCachedResponse() async throws {
+        httpClient.listResponse = .init(pokemon: [.fixture(id: 1), .fixture(id: 2)])
+        
+        let first = try await subject.getPokemonList(limit: 2, offset: 0)
+        XCTAssertEqual(httpClient.listCallCount, 1)
+        
+        httpClient.listError = URLError(.timedOut)
+        let cached = try await subject.getPokemonList(limit: 2, offset: 0)
+        
+        XCTAssertEqual(first, cached)
+        XCTAssertEqual(httpClient.listCallCount, 1, "Expected cached response to avoid network call")
+    }
+    
+    func test_whenDetailsCached_andClientFails_expectCachedResponse() async throws {
+        await MainActor.run { httpClient.detailsResponse = .preview }
+        
+        let first = try await subject.getPokemon(id: 1)
+        XCTAssertEqual(httpClient.detailsCallCount, 1)
+        
+        httpClient.detailsResponse = nil
+        httpClient.detailsError = URLError(.cannotFindHost)
+        
+        let cached = try await subject.getPokemon(id: 1)
+        XCTAssertEqual(first, cached)
+        XCTAssertEqual(httpClient.detailsCallCount, 1, "Expected cached details to avoid network call")
+    }
+    
+    func test_whenSearchFails_expectCachedFallback() async throws {
+        httpClient.listResponse = .init(pokemon: [.fixture(id: 25, name: "pikachu")])
+        _ = try await subject.getPokemonList(limit: 1, offset: 0)
+        
+        httpClient.searchError = URLError(.notConnectedToInternet)
+        
+        let results = try await subject.searchPokemon(query: "Pikachu")
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results.first?.id, 25)
+    }
 }
 
 // MARK: - Test doubles -
@@ -137,11 +182,15 @@ private final class HTTPClientMock: HTTPClientProtocol {
     private(set) var receivedListRequest: ListRequest?
     private(set) var receivedSearchQuery: String?
     private(set) var receivedDetailsId: Int?
+    private(set) var listCallCount = 0
+    private(set) var searchCallCount = 0
+    private(set) var detailsCallCount = 0
     
     func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
         if let listError {
             throw listError
         }
+        listCallCount += 1
         receivedListRequest = .init(limit: limit, offset: offset)
         return listResponse
     }
@@ -150,6 +199,7 @@ private final class HTTPClientMock: HTTPClientProtocol {
         if let searchError {
             throw searchError
         }
+        searchCallCount += 1
         receivedSearchQuery = query
         return searchResponse
     }
@@ -158,6 +208,7 @@ private final class HTTPClientMock: HTTPClientProtocol {
         if let detailsError {
             throw detailsError
         }
+        detailsCallCount += 1
         receivedDetailsId = id
         return detailsResponse
     }
@@ -185,4 +236,3 @@ private extension PokemonListModel.Element {
         )
     }
 }
-
