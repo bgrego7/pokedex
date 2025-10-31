@@ -25,6 +25,21 @@ final class HTTPClient: HTTPClientProtocol {
         }
     }
     
+    func searchPokemon(query: String) async -> PokemonListModel {
+        do {
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "PokemonSearchQuery",
+                variables: ["regex_query": "%\(query)%", "int_query": Int(query) ?? -1]
+            )
+            let (data, _) = try await URLSession.shared.data(for: request)
+            return try data.decodeGraphQL()
+        } catch {
+            print("Error searching pokemon: \(error)")
+            return PokemonListModel(pokemon: [])
+        }
+    }
+    
     func getPokemon(id: Int) async -> PokemonDetailsModel? {
         do {
             let request = try URLRequest.graphQL(

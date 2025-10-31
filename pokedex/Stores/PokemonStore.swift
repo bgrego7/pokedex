@@ -19,6 +19,10 @@ class PokemonStore {
         await httpClient.getPokemonList(limit: limit, offset: offset)
     }
     
+    func searchPokemon(query: String) async -> PokemonListModel {
+        await httpClient.searchPokemon(query: query)
+    }
+    
     func getPokemon(id: Int) async -> PokemonDetailsModel? {
         return await httpClient.getPokemon(id: id)
     }

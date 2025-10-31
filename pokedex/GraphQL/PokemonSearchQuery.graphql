@@ -1,0 +1,17 @@
+query PokemonSearchQuery($regex_query: String!, $int_query: Int!) {
+  pokemon(where: {_or: [
+    {id: {_eq: $int_query}},
+    {name: {_ilike: $regex_query}},
+    {pokemontypes: {type: {typenames: {name: {_ilike: $regex_query}}}}}
+  ]}) {
+    id
+    name
+    pokemonsprites {
+      primary: sprites(path: "other.home.front_default")
+      fallback: sprites(path: "front_default")
+    }
+    pokemontypes {
+      type_id
+    }
+  }
+}

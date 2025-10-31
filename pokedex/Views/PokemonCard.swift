@@ -52,6 +52,10 @@ struct PokemonCard: View {
                         image
                             .resizable()
                             .scaledToFit()
+                    } else if image.error != nil {
+                        Image(systemName: "exclamationmark.circle")
+                            .resizable()
+                            .scaledToFit()
                     } else {
                         ProgressView()
                     }

@@ -11,8 +11,10 @@ struct PokemonListScreen: View {
     private let pageSize = 24
     
     @State private var pokemon: [PokemonListModel.Element] = []
+    @State private var searchResults: [PokemonListModel.Element] = []
     @State private var searchText = ""
     @State private var selectedType: PokemonType?
+    @State private var isSearching = false
     @State private var isLoadingPage = false
     @State private var hasMorePages = true
     @State private var nextOffset = 0
@@ -25,7 +27,11 @@ struct PokemonListScreen: View {
                 pokemonGrid(pokemon: filteredPokemon)
                     .padding(8)
                 
-                if isLoadingPage {
+                if filteredPokemon.isEmpty && isSearchActive && !isSearching {
+                    emptySearchState
+                }
+                
+                if isSearching || isLoadingPage {
                     ProgressView()
                         .padding(.vertical, 16)
                 }
@@ -35,6 +41,9 @@ struct PokemonListScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .task {
             await loadInitialPageIfNeeded()
+        }
+        .task(id: searchText) {
+            await searchIfNeeded()
         }
     }
 }
@@ -71,29 +80,26 @@ private extension PokemonListScreen {
             }
         }
     }
+    
+    @ViewBuilder var emptySearchState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 32))
+                .foregroundStyle(.tertiary)
+            
+            Text("No Pokémon found")
+                .font(.headline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 32)
+    }
 }
 
 // MARK: - Helpers -
 private extension PokemonListScreen {
     var filteredPokemon: [PokemonListModel.Element] {
-        var results = pokemon
-        
-        if let selectedType {
-            results = results.filter { entry in
-                entry.pokemonTypes.contains {
-                    PokemonType(rawValue: $0.typeId) == selectedType
-                }
-            }
-        }
-        
-        let trimmedSearch = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedSearch.isEmpty else { return results }
-        
-        return results.filter { entry in
-            let lowercasedQuery = trimmedSearch.lowercased()
-            return entry.name.lowercased().contains(lowercasedQuery) ||
-                entry.numberText.lowercased().contains(lowercasedQuery)
-        }
+        isSearchActive ? searchResults : pokemon
     }
     
     @MainActor
@@ -106,9 +112,7 @@ private extension PokemonListScreen {
     
     @MainActor
     func loadMoreIfNeeded(for entry: PokemonListModel.Element) async {
-        guard searchText.isEmpty else { return }
-        guard hasMorePages else { return }
-        guard !isLoadingPage else { return }
+        guard !isSearchActive, hasMorePages, !isLoadingPage else { return }
         guard let index = pokemon.firstIndex(where: { $0.id == entry.id }) else { return }
         
         let thresholdIndex = max(pokemon.count - 6, 0)
@@ -122,6 +126,8 @@ private extension PokemonListScreen {
         guard !isLoadingPage else { return }
         
         isLoadingPage = true
+        defer { isLoadingPage = false }
+        
         let page = await pokemonStore.getPokemonList(limit: pageSize, offset: nextOffset).pokemon
         
         if page.isEmpty {
@@ -133,8 +139,28 @@ private extension PokemonListScreen {
             nextOffset += page.count
             hasMorePages = page.count == pageSize
         }
+    }
+    
+    @MainActor
+    func searchIfNeeded() async {
+        searchResults = []
         
-        isLoadingPage = false
+        let trimmedSearch = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedSearch.isEmpty else {
+            isSearching = false
+            return
+        }
+        
+        isSearching = true
+        defer { isSearching = false }
+        
+        let response = await pokemonStore.searchPokemon(query: trimmedSearch)
+        if Task.isCancelled { return }
+        searchResults = response.pokemon
+    }
+    
+    var isSearchActive: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 

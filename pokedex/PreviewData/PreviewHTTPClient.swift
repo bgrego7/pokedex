@@ -12,7 +12,29 @@ struct PreviewHTTPClient: HTTPClientProtocol {
     private let fallbackImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
     
     func getPokemonList(limit: Int, offset: Int) async -> PokemonListModel {
-        let allPokemon: [PokemonListModel.Element] = [
+        let page = Array(allPokemon.dropFirst(offset).prefix(limit))
+        return PokemonListModel(pokemon: page)
+    }
+
+    func searchPokemon(query: String) async -> PokemonListModel {
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedQuery.isEmpty else { return PokemonListModel(pokemon: []) }
+        
+        let normalizedQuery = trimmedQuery.lowercased()
+        let results = allPokemon.filter { entry in
+            entry.name.lowercased().contains(normalizedQuery) ||
+            entry.numberText.lowercased().contains(normalizedQuery)
+        }
+        
+        return PokemonListModel(pokemon: results)
+    }
+
+    func getPokemon(id: Int) async -> PokemonDetailsModel? {
+        PokemonDetailsModel.preview
+    }
+
+    private var allPokemon: [PokemonListModel.Element] {
+        [
             PokemonListModel.Element(
                 id: 1,
                 name: "bulbasaur",
@@ -58,11 +80,5 @@ struct PreviewHTTPClient: HTTPClientProtocol {
                 ]
             ),
         ]
-        let page = Array(allPokemon.dropFirst(offset).prefix(limit))
-        return PokemonListModel(pokemon: page)
-    }
-
-    func getPokemon(id: Int) async -> PokemonDetailsModel? {
-        PokemonDetailsModel.preview
     }
 }

@@ -9,5 +9,6 @@ import Foundation
 
 protocol HTTPClientProtocol {
     func getPokemonList(limit: Int, offset: Int) async -> PokemonListModel
+    func searchPokemon(query: String) async -> PokemonListModel
     func getPokemon(id: Int) async -> PokemonDetailsModel?
 }

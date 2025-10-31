@@ -33,7 +33,7 @@ struct PokemonDetailsModel: Codable {
         
         struct PokemonSprites: Codable {
             let primary: String?
-            let fallback: String
+            let fallback: String?
         }
         
         struct PokemonAbility: Codable {
@@ -157,9 +157,9 @@ struct PokemonDetailsModel: Codable {
 }
 
 extension PokemonDetailsModel.Element {
-    var imageUrl: URL {
-        let string = sprites.first!.primary ?? sprites.first!.fallback
-        return URL(string: string)!
+    var imageUrl: URL? {
+        guard let string = sprites.first!.primary ?? sprites.first?.fallback else { return nil }
+        return URL(string: string)
     }
     
     var evolutionChainPokemon: [PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon] {
@@ -175,11 +175,12 @@ extension PokemonDetailsModel.Element {
 
 extension PokemonDetailsModel.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon {
     var imageUrl: URL? {
-        guard let sprite = sprites.first else {
+        guard let sprite = sprites.first,
+              let string = sprite.primary ?? sprite.fallback
+        else {
             return nil
         }
         
-        let string = sprite.primary ?? sprite.fallback
         return URL(string: string)
     }
     

@@ -22,7 +22,7 @@ struct PokemonListModel: Codable {
         
         struct PokemonSprites: Codable {
             let primary: String?
-            let fallback: String
+            let fallback: String?
         }
         
         let id: Int
@@ -44,9 +44,9 @@ struct PokemonListModel: Codable {
 
 
 extension PokemonListModel.Element {
-    var imageUrl: URL {
-        let string = sprites.first?.primary ?? sprites.first!.fallback
-        return URL(string: string)!
+    var imageUrl: URL? {
+        guard let string = sprites.first?.primary ?? sprites.first?.fallback else { return nil }
+        return URL(string: string)
     }
     
     var numberText: String {
