@@ -6,7 +6,7 @@
 //
 
 import XCTest
-@testable import pokedex
+@testable import Pokedex
 
 // MARK: - PokemonStoreTests -
 @MainActor
