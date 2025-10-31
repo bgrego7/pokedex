@@ -8,17 +8,24 @@
 import Foundation
 
 extension URLRequest {
+    enum GraphQLRequestError: Error {
+        case missingGraohQLFile
+    }
+    
     static func graphQL(
         url: URL,
         operationName: String? = nil,
         queryFilename: String,
         variables: [String: Any]? = nil
     ) throws -> Self {
+        guard let url = Bundle.main.url(forResource: queryFilename, withExtension: "graphql") else {
+            throw GraphQLRequestError.missingGraohQLFile
+        }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/graphql-response+json, application/json;q=0.9", forHTTPHeaderField: "Accept")
-        let url = Bundle.main.url(forResource: queryFilename, withExtension: "graphql")!
         let query = try String(contentsOf: url, encoding: .utf8)
         
         let json: [String: Any?] = [

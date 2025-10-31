@@ -10,7 +10,7 @@ import Foundation
 struct PokemonDetailsModel: Codable {
     struct Element: Codable, Identifiable {
         struct PokemonType: Codable {
-            struct ´Type´: Codable {
+            struct TypeModel: Codable {
                 struct TypeName: Codable {
                     let name: String
                 }
@@ -23,7 +23,7 @@ struct PokemonDetailsModel: Codable {
             }
             
             let typeId: Int
-            let type: ´Type´
+            let type: TypeModel
             
             enum CodingKeys: String, CodingKey {
                 case typeId = "type_id"
@@ -158,7 +158,7 @@ struct PokemonDetailsModel: Codable {
 
 extension PokemonDetailsModel.Element {
     var imageUrl: URL? {
-        guard let string = sprites.first!.primary ?? sprites.first?.fallback else { return nil }
+        guard let string = sprites.first?.primary ?? sprites.first?.fallback else { return nil }
         return URL(string: string)
     }
     

@@ -11,8 +11,6 @@ struct PokemonCard: View {
     let pokemon: PokemonListModel.Element
     
     var body: some View {
-        let _ = Self._printChanges()
-        
         AsyncImage(url: pokemon.imageUrl) { image in
             let averageColor: Color? = pokemon.cardColor //image.image?.averageColor()
             let gradientColors: [Color] = if let averageColor {
