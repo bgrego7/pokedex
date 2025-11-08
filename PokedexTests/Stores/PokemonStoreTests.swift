@@ -1,15 +1,15 @@
 //
-//  PokedexTests.swift
-//  pokedexTests
+//  PokemonStoreTests.swift
+//  PokedexTests
 //
-//  Created by Branimir Gregov on 15.10.2025..
+//  Created by Branimir Gregov on 08.11.2025..
 //
 
+import Foundation
 import SwiftData
 import XCTest
 @testable import Pokedex
 
-// MARK: - PokemonStoreTests -
 @MainActor
 final class PokemonStoreTests: XCTestCase {
     private var subject: PokemonStore!
@@ -19,7 +19,7 @@ final class PokemonStoreTests: XCTestCase {
     
     override func setUp() {
         super.setUp()
-        container = PokemonCache.makeContainer(isStoredInMemoryOnly: true)
+        container = PersistenceContainer.makeContainer(isStoredInMemoryOnly: true)
         modelContext = ModelContext(container)
         httpClient = HTTPClientMock()
         subject = PokemonStore(httpClient: httpClient, modelContext: modelContext)
@@ -57,7 +57,7 @@ final class PokemonStoreTests: XCTestCase {
     func test_whenRequestingDetails_expectOptionalResponse() async throws {
         await MainActor.run { httpClient.detailsResponse = .preview }
         
-        let response = try await subject.getPokemon(id: 1)
+        let response = try await subject.getPokemonDetails(id: 1)
         let firstId = response.id
         
         XCTAssertEqual(httpClient.receivedDetailsId, 1)
@@ -68,9 +68,9 @@ final class PokemonStoreTests: XCTestCase {
         httpClient.detailsResponse = nil
         
         do {
-            _ = try await subject.getPokemon(id: 999)
+            _ = try await subject.getPokemonDetails(id: 999)
             XCTFail("Expected notFound error")
-        } catch let error as PokemonStore.PokemonStoreError {
+        } catch let error as StoreError {
             guard case .notFound = error else {
                 return XCTFail("Expected notFound error, got \(error)")
             }
@@ -99,7 +99,7 @@ final class PokemonStoreTests: XCTestCase {
     func test_whenFetchingDetails_expectDomainMapping() async throws {
         await MainActor.run { httpClient.detailsResponse = .preview }
         
-        let details = try await subject.getPokemon(id: 1)
+        let details = try await subject.getPokemonDetails(id: 1)
         
         XCTAssertEqual(details.displayName, "Bulbasaur")
         XCTAssertEqual(details.numberText, "#001")
@@ -116,7 +116,7 @@ final class PokemonStoreTests: XCTestCase {
         do {
             _ = try await subject.getPokemonList(limit: 24, offset: 0)
             XCTFail("Expected connectivity error")
-        } catch let error as PokemonStore.PokemonStoreError {
+        } catch let error as StoreError {
             guard case .connectivity(let urlError) = error else {
                 return XCTFail("Expected connectivity error, got \(error)")
             }
@@ -142,13 +142,13 @@ final class PokemonStoreTests: XCTestCase {
     func test_whenDetailsCached_andClientFails_expectCachedResponse() async throws {
         await MainActor.run { httpClient.detailsResponse = .preview }
         
-        let first = try await subject.getPokemon(id: 1)
+        let first = try await subject.getPokemonDetails(id: 1)
         XCTAssertEqual(httpClient.detailsCallCount, 1)
         
         httpClient.detailsResponse = nil
         httpClient.detailsError = URLError(.cannotFindHost)
         
-        let cached = try await subject.getPokemon(id: 1)
+        let cached = try await subject.getPokemonDetails(id: 1)
         XCTAssertEqual(first, cached)
         XCTAssertEqual(httpClient.detailsCallCount, 1, "Expected cached details to avoid network call")
     }
@@ -162,55 +162,6 @@ final class PokemonStoreTests: XCTestCase {
         let results = try await subject.searchPokemon(query: "Pikachu")
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.first?.id, 25)
-    }
-}
-
-// MARK: - Test doubles -
-private final class HTTPClientMock: HTTPClientProtocol {
-    struct ListRequest {
-        let limit: Int
-        let offset: Int
-    }
-    
-    var listResponse = PokemonListModel(pokemon: [])
-    var searchResponse = PokemonListModel(pokemon: [])
-    var detailsResponse: PokemonDetailsModel?
-    var listError: (any Error)?
-    var searchError: (any Error)?
-    var detailsError: (any Error)?
-    
-    private(set) var receivedListRequest: ListRequest?
-    private(set) var receivedSearchQuery: String?
-    private(set) var receivedDetailsId: Int?
-    private(set) var listCallCount = 0
-    private(set) var searchCallCount = 0
-    private(set) var detailsCallCount = 0
-    
-    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
-        if let listError {
-            throw listError
-        }
-        listCallCount += 1
-        receivedListRequest = .init(limit: limit, offset: offset)
-        return listResponse
-    }
-    
-    func searchPokemon(query: String) async throws -> PokemonListModel {
-        if let searchError {
-            throw searchError
-        }
-        searchCallCount += 1
-        receivedSearchQuery = query
-        return searchResponse
-    }
-    
-    func getPokemon(id: Int) async throws -> PokemonDetailsModel? {
-        if let detailsError {
-            throw detailsError
-        }
-        detailsCallCount += 1
-        receivedDetailsId = id
-        return detailsResponse
     }
 }
 

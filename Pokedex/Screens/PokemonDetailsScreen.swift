@@ -13,7 +13,7 @@ private typealias EvolutionPokemon = PokemonDetails.Evolution
 struct PokemonDetailsScreen: View {
     let pokemonId: Int
     @State private var pokemon: PokemonDetails?
-    @State private var loadError: PokemonStore.PokemonStoreError?
+    @State private var loadError: StoreError?
     
     @Environment(PokemonStore.self) private var pokemonStore: PokemonStore
 
@@ -169,7 +169,7 @@ private extension PokemonDetailsScreen {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 16) {
                 ForEach(Array(evolutions.enumerated()), id: \.element.id) { index, evolution in
-                    NavigationLink(destination: PokemonDetailsScreen(pokemonId: evolution.id)) {
+                    NavigationLink(value: AppRoute.pokemonDetails(id: evolution.id)) {
                         evolutionCard(evolution: evolution, isCurrent: evolution.id == pokemon.id)
                     }
                     
@@ -281,8 +281,8 @@ private extension PokemonDetailsScreen {
         guard force || (pokemon == nil && loadError == nil) else { return }
         
         do {
-            pokemon = try await pokemonStore.getPokemon(id: pokemonId)
-        } catch let error as PokemonStore.PokemonStoreError {
+            pokemon = try await pokemonStore.getPokemonDetails(id: pokemonId)
+        } catch let error as StoreError {
             loadError = error
         } catch {
             loadError = .unknown(error)
@@ -290,7 +290,7 @@ private extension PokemonDetailsScreen {
     }
     
     @ViewBuilder
-    func errorState(error: PokemonStore.PokemonStoreError) -> some View {
+    func errorState(error: StoreError) -> some View {
         ContentUnavailableView(
             label: {
                 Label("Unable to load Pokémon", systemImage: "exclamationmark.triangle")
@@ -316,7 +316,7 @@ private extension PokemonDetailsScreen {
         NavigationStack {
             PokemonDetailsScreen(pokemonId: 1)
         }
-        .environment(dependencies.store)
+        .environment(dependencies.pokemonStore)
     }
     .modelContainer(dependencies.container)
 }

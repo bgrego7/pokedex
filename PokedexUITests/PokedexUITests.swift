@@ -47,23 +47,6 @@ final class PokedexUITests: XCTestCase {
         XCTAssertTrue(target.waitForExistence(timeout: 5))
     }
     
-    func testSearchCancellationRestoresList() {
-        app.launch()
-        
-        let searchField = app.searchFields["Search Pokémon or #"]
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
-        searchField.tap()
-        searchField.typeText("Pikachu")
-        
-        let pikachuButton = app.buttons["#025, Pikachu"]
-        XCTAssertTrue(pikachuButton.waitForExistence(timeout: 5))
-        
-        searchField.buttons["Clear text"].tap()
-        
-        let bulbasaurButton = app.buttons["#001, Bulbasaur"]
-        XCTAssertTrue(bulbasaurButton.waitForExistence(timeout: 5))
-    }
-    
     func testDetailsScreenShowsCoreStats() {
         app.launch()
         

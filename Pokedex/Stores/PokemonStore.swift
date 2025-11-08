@@ -21,7 +21,7 @@ class PokemonStore {
         let isStale: Bool
     }
     
-    private var httpClient: any HTTPClientProtocol
+    private let httpClient: any HTTPClientProtocol
     private let logger = Logger(subsystem: "pokedex", category: "PokemonStore")
     private let modelContext: ModelContext
     
@@ -42,7 +42,7 @@ class PokemonStore {
             return try await fetchAndCacheList(limit: limit, offset: offset)
         } catch {
             logger.error("Failed to load pokemon list: \(error, privacy: .public)")
-            throw mapError(error)
+            throw StoreError.mapError(error)
         }
     }
     
@@ -60,11 +60,11 @@ class PokemonStore {
             if let cached = try searchCachedPokemon(query: query), !cached.isEmpty {
                 return cached
             }
-            throw mapError(error)
+            throw StoreError.mapError(error)
         }
     }
     
-    func getPokemon(id: Int) async throws -> PokemonDetails {
+    func getPokemonDetails(id: Int) async throws -> PokemonDetails {
         if let cached = try fetchCachedDetails(id: id) {
             if cached.isStale {
                 scheduleDetailsRefresh(id: id)
@@ -74,113 +74,42 @@ class PokemonStore {
         
         do {
             return try await fetchAndCacheDetails(id: id)
-        } catch let error as PokemonStoreError {
+        } catch let error as StoreError {
             throw error
         } catch {
             logger.error("Failed to fetch pokemon details: \(error, privacy: .public)")
-            throw mapError(error)
+            throw StoreError.mapError(error)
         }
     }
 }
 
-extension PokemonStore {
-    enum PokemonStoreError: LocalizedError, Identifiable {
-        case connectivity(URLError)
-        case configuration(String)
-        case graphQL(messages: [String])
-        case decoding(DecodingError?)
-        case notFound
-        case unknown(any Error)
-        
-        var id: String {
-            switch self {
-            case .connectivity(let error):
-                return "connectivity-\(error.code.rawValue)"
-            case .configuration(let message):
-                return "configuration-\(message)"
-            case .graphQL(let messages):
-                return "graphql-\(messages.joined(separator: "-"))"
-            case .decoding:
-                return "decoding"
-            case .notFound:
-                return "notFound"
-            case .unknown(let error):
-                return "unknown-\(error.localizedDescription)"
-            }
-        }
-        
-        var errorDescription: String? {
-            switch self {
-            case .connectivity:
-                return "We couldn’t reach the Pokémon service. Check your connection and try again."
-            case .configuration(let message):
-                return message
-            case .graphQL(let messages):
-                return messages.joined(separator: "\n")
-            case .decoding(let error):
-                if let error {
-                    return "We ran into an unexpected response: \(error.localizedDescription)"
-                }
-                return "We ran into an unexpected response."
-            case .notFound:
-                return "That Pokémon doesn’t seem to exist."
-            case .unknown:
-                return "Something went wrong. Please try again later."
-            }
-        }
-    }
-}
-
-private extension PokemonStore {
+// MARK: - Cache -
+private extension PokemonStore {    
     func fetchAndCacheList(limit: Int, offset: Int) async throws -> [PokemonSummary] {
         let response = try await httpClient.getPokemonList(limit: limit, offset: offset)
         let timestamp = Date()
-        try cacheListResponse(response: response, limit: limit, offset: offset, timestamp: timestamp)
+        try cacheListResponse(response, limit: limit, offset: offset, timestamp: timestamp)
         return response.pokemon.map(PokemonSummary.init(dto:))
     }
     
     func fetchAndCacheDetails(id: Int) async throws -> PokemonDetails {
-        guard let response = try await httpClient.getPokemon(id: id) else {
+        guard let response = try await httpClient.getPokemonDetails(id: id) else {
             logger.error("Pokemon with id \(id, privacy: .public) not found in response.")
-            throw PokemonStoreError.notFound
+            throw StoreError.notFound
         }
         
-        guard let dto = response.pokemon.first, let details = PokemonDetails(dto: dto) else {
-            logger.error("Pokemon detail payload missing or invalid for id \(id, privacy: .public).")
-            throw PokemonStoreError.decoding(nil)
+        guard let dto = response.pokemon.first else {
+            logger.error("Pokemon with id \(id, privacy: .public) not found in payload array.")
+            throw StoreError.notFound
+        }
+        
+        guard let details = PokemonDetails(dto: dto) else {
+            logger.error("Pokemon detail payload invalid for id \(id, privacy: .public).")
+            throw StoreError.decoding(nil)
         }
         
         try cacheDetailsResponse(dto: dto, timestamp: Date())
         return details
-    }
-    
-    func mapError(_ error: any Error) -> PokemonStoreError {
-        if let urlError = error as? URLError {
-            return .connectivity(urlError)
-        }
-        
-        if let decodingError = error as? DecodingError {
-            return .decoding(decodingError)
-        }
-        
-        if let graphQLError = error as? Data.GraphQLError {
-            switch graphQLError {
-            case .errors(let issues):
-                let messages = issues.map(\.message)
-                return .graphQL(messages: messages)
-            case .noData:
-                return .configuration("The server returned an empty response.")
-            }
-        }
-        
-        if let requestError = error as? URLRequest.GraphQLRequestError {
-            switch requestError {
-            case .missingGraphQLFile:
-                return .configuration("GraphQL query file is missing from the app bundle.")
-            }
-        }
-        
-        return .unknown(error)
     }
     
     func fetchCachedList(limit: Int, offset: Int) throws -> CachedListResult? {
@@ -236,7 +165,7 @@ private extension PokemonStore {
     }
     
     func cacheListResponse(
-        response: PokemonListModel,
+        _ response: PokemonListModel,
         limit: Int,
         offset: Int,
         timestamp: Date
@@ -371,7 +300,7 @@ private extension PokemonStore {
             do {
                 _ = try await self.fetchAndCacheDetails(id: id)
             } catch {
-                if case PokemonStoreError.notFound = error {
+                if case StoreError.notFound = error {
                     self.logger.error("Background refresh of pokemon details failed – not found for id \(id, privacy: .public)")
                 } else {
                     self.logger.error("Background refresh of pokemon details failed: \(error, privacy: .public)")

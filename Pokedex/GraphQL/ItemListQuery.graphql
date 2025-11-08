@@ -1,0 +1,20 @@
+query ItemListQuery($limit: Int! = 10, $offset: Int! = 10) {
+  item(limit: $limit, offset: $offset) {
+    id
+    itemnames(where: {language_id: {_eq: 9}}) {
+      name
+    }
+    itemcategory {
+      itemcategorynames(where: {language_id: {_eq: 9}}) {
+        name
+      }
+      id
+    }
+    itemeffecttexts(where: {language_id: {_eq: 9}}) {
+      short_effect
+    }
+    itemsprites {
+      primary: sprites(path: "default")
+    }
+  }
+}

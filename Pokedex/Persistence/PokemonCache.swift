@@ -8,26 +8,6 @@
 import Foundation
 import SwiftData
 
-enum PokemonCache {
-    static let schema = Schema([
-        CachedPokemonSummary.self,
-        CachedPokemonListPage.self,
-        CachedPokemonDetails.self
-    ])
-    
-    static func makeContainer(isStoredInMemoryOnly: Bool = false) -> ModelContainer {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: isStoredInMemoryOnly)
-        do {
-            return try ModelContainer(
-                for: schema,
-                configurations: [configuration]
-            )
-        } catch {
-            fatalError("Unable to create ModelContainer: \(error)")
-        }
-    }
-}
-
 @Model
 final class CachedPokemonSummary {
     @Attribute(.unique) var id: Int
@@ -57,6 +37,10 @@ final class CachedPokemonListPage {
         self.updatedAt = updatedAt
     }
     
+    static func makeKey(offset: Int, limit: Int) -> String {
+        "\(offset)-\(limit)"
+    }
+    
     func update(offset: Int, limit: Int, pokemonIDs: [Int], updatedAt: Date) {
         self.offset = offset
         self.limit = limit
@@ -76,12 +60,6 @@ final class CachedPokemonDetails {
         self.id = id
         self.payload = payload
         self.updatedAt = updatedAt
-    }
-}
-
-extension CachedPokemonListPage {
-    static func makeKey(offset: Int, limit: Int) -> String {
-        "\(offset)-\(limit)"
     }
 }
 

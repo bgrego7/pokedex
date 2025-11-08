@@ -1,6 +1,6 @@
 //
 //  PokemonStorePreviewDependencies.swift
-//  pokedex
+//  Pokedex
 //
 //  Created by Branimir Gregov on 17.10.2025..
 //
@@ -9,13 +9,18 @@ import SwiftData
 
 struct PokemonStorePreviewDependencies {
     let container: ModelContainer
-    let store: PokemonStore
+    let pokemonStore: PokemonStore
+    let itemStore: ItemStore
     
     init() {
-        let container = PokemonCache.makeContainer(isStoredInMemoryOnly: true)
+        let container = PersistenceContainer.makeContainer(isStoredInMemoryOnly: true)
         let context = ModelContext(container)
         self.container = container
-        self.store = PokemonStore(
+        self.pokemonStore = PokemonStore(
+            httpClient: PreviewHTTPClient(),
+            modelContext: context
+        )
+        self.itemStore = ItemStore(
             httpClient: PreviewHTTPClient(),
             modelContext: context
         )

@@ -10,6 +10,7 @@ import Foundation
 struct PreviewHTTPClient: HTTPClientProtocol {
     private let primaryImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/"
     private let fallbackImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
+    private let itemImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/"
     
     func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
         let page = Array(allPokemon.dropFirst(offset).prefix(limit))
@@ -29,8 +30,20 @@ struct PreviewHTTPClient: HTTPClientProtocol {
         return PokemonListModel(pokemon: results)
     }
 
-    func getPokemon(id: Int) async throws -> PokemonDetailsModel? {
+    func getPokemonDetails(id: Int) async throws -> PokemonDetailsModel? {
         PokemonDetailsModel.preview
+    }
+    
+    func getItemList(limit: Int, offset: Int) async throws -> ItemListResponse {
+        let page = Array(allItemSummaries.dropFirst(offset).prefix(limit))
+        return ItemListResponse(item: page)
+    }
+    
+    func getItemDetails(id: Int) async throws -> ItemDetailsResponse? {
+        guard let details = allItemDetails.first(where: { $0.id == id }) else {
+            return nil
+        }
+        return ItemDetailsResponse(item: [details])
     }
 
     private var allPokemon: [PokemonListModel.Element] {
@@ -103,4 +116,90 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             )
         }
     }
+    
+    private var previewItemsData: [PreviewItemData] {
+        [
+            .init(
+                id: 1,
+                name: "Master Ball",
+                categoryId: 34,
+                categoryName: "Standard balls",
+                shortEffect: "Catches a wild Pokémon every time.",
+                effect: "The best Ball with the ultimate level of performance. It will catch any wild Pokémon without fail.",
+                imageName: "master-ball.png"
+            ),
+            .init(
+                id: 2,
+                name: "Ultra Ball",
+                categoryId: 34,
+                categoryName: "Standard balls",
+                shortEffect: "Tries to catch a wild Pokémon. Success rate is 2×.",
+                effect: "An ultra-high-performance Poké Ball that provides a higher success rate for catching wild Pokémon than a Great Ball.",
+                imageName: "ultra-ball.png"
+            ),
+            .init(
+                id: 3,
+                name: "Great Ball",
+                categoryId: 34,
+                categoryName: "Standard balls",
+                shortEffect: "Tries to catch a wild Pokémon. Success rate is 1.5×.",
+                effect: "A good, high-performance Poké Ball that provides a higher success rate for catching wild Pokémon than a standard Poké Ball.",
+                imageName: "great-ball.png"
+            ),
+            .init(
+                id: 4,
+                name: "Poké Ball",
+                categoryId: 34,
+                categoryName: "Standard balls",
+                shortEffect: "Tries to catch a wild Pokémon.",
+                effect: "A device for catching wild Pokémon. It’s thrown like a ball at a Pokémon, comfortably encapsulating its target.",
+                imageName: "poke-ball.png"
+            )
+        ]
+    }
+    
+    private var allItemSummaries: [ItemListResponse.Item] {
+        previewItemsData.map { item in
+            ItemListResponse.Item(
+                id: item.id,
+                names: [.init(name: item.name)],
+                category: .init(
+                    id: item.categoryId,
+                    categoryNames: [.init(name: item.categoryName)]
+                ),
+                effectTexts: [.init(shortEffect: item.shortEffect)],
+                sprites: [.init(primary: itemImageUrl + item.imageName)]
+            )
+        }
+    }
+    
+    private var allItemDetails: [ItemDetailsResponse.Item] {
+        previewItemsData.map { item in
+            ItemDetailsResponse.Item(
+                id: item.id,
+                names: [.init(name: item.name)],
+                category: .init(
+                    id: item.categoryId,
+                    categoryNames: [.init(name: item.categoryName)]
+                ),
+                effectTexts: [
+                    .init(
+                        effect: item.effect,
+                        shortEffect: item.shortEffect
+                    )
+                ],
+                sprites: [.init(image: itemImageUrl + item.imageName)]
+            )
+        }
+    }
+}
+
+private struct PreviewItemData {
+    let id: Int
+    let name: String
+    let categoryId: Int
+    let categoryName: String
+    let shortEffect: String
+    let effect: String
+    let imageName: String
 }

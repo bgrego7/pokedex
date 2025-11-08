@@ -1,0 +1,21 @@
+query ItemDetailsQuery($item_id: Int!) {
+  item(where: {id: {_eq: $item_id}}) {
+    id
+    itemnames(where: {language_id: {_eq: 9}}) {
+      name
+    }
+    itemcategory {
+      itemcategorynames(where: {language_id: {_eq: 9}}) {
+        name
+      }
+      id
+    }
+    itemeffecttexts(where: {language_id: {_eq: 9}}) {
+      effect
+      short_effect
+    }
+    itemsprites {
+      sprites(path: "default")
+    }
+  }
+}

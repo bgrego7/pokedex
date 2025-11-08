@@ -42,7 +42,7 @@ final class HTTPClient: HTTPClientProtocol {
         }
     }
     
-    func getPokemon(id: Int) async throws -> PokemonDetailsModel? {
+    func getPokemonDetails(id: Int) async throws -> PokemonDetailsModel? {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -53,6 +53,36 @@ final class HTTPClient: HTTPClientProtocol {
             return try data.decodeGraphQL()
         } catch {
             logger.error("Failed to fetch pokemon details for id \(id, privacy: .public): \(error, privacy: .public)")
+            throw error
+        }
+    }
+    
+    func getItemList(limit: Int, offset: Int) async throws -> ItemListResponse {
+        do {
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "ItemListQuery",
+                variables: ["limit": limit, "offset": offset]
+            )
+            let (data, _) = try await URLSession.shared.data(for: request)
+            return try data.decodeGraphQL(ItemListResponse.self)
+        } catch {
+            logger.error("Failed to fetch items list: \(error, privacy: .public)")
+            throw error
+        }
+    }
+    
+    func getItemDetails(id: Int) async throws -> ItemDetailsResponse? {
+        do {
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "ItemDetailsQuery",
+                variables: ["item_id": id]
+            )
+            let (data, _) = try await URLSession.shared.data(for: request)
+            return try data.decodeGraphQL(ItemDetailsResponse.self)
+        } catch {
+            logger.error("Failed to fetch item details for id \(id, privacy: .public): \(error, privacy: .public)")
             throw error
         }
     }
