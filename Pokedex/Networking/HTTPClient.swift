@@ -72,6 +72,21 @@ final class HTTPClient: HTTPClientProtocol {
         }
     }
     
+    func searchItems(query: String) async throws -> ItemListResponse {
+        do {
+            let request = try URLRequest.graphQL(
+                url: graphQLURL,
+                queryFilename: "ItemSearchQuery",
+                variables: ["regex_query": "%\(query)%", "int_query": Int(query) ?? -1]
+            )
+            let (data, _) = try await URLSession.shared.data(for: request)
+            return try data.decodeGraphQL(ItemListResponse.self)
+        } catch {
+            logger.error("Failed to search items with query '\(query, privacy: .public)': \(error, privacy: .public)")
+            throw error
+        }
+    }
+    
     func getItemDetails(id: Int) async throws -> ItemDetailsResponse? {
         do {
             let request = try URLRequest.graphQL(

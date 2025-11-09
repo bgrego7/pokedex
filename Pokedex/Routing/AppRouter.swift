@@ -21,8 +21,7 @@ enum AppRoute: Hashable {
         case let .pokemonDetails(id): PokemonDetailsScreen(pokemonId: id)
         case .itemList: ItemListScreen()
         case let .itemDetails(id): ItemDetailsScreen(itemId: id)
-        // TODO: Search
-        case .search: Text("Search").searchable(text: .constant("TODO: Replace me!"), prompt: "Search name, # or type")
+        case .search: SearchScreen()
         }
     }
 }

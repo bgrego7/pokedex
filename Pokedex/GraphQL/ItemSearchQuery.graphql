@@ -1,0 +1,24 @@
+query ItemSearchQuery($regex_query: String!, $int_query: Int!) {
+  item(where: {_or: [
+    {id: {_eq: $int_query}},
+    {itemnames: {name: {_ilike: $regex_query}}},
+    {itemcategory: {itemcategorynames: {name: {_ilike: $regex_query}}}}
+  ]}) {
+    id
+    itemnames(where: {language_id: {_eq: 9}}) {
+      name
+    }
+    itemcategory {
+      itemcategorynames(where: {language_id: {_eq: 9}}) {
+        name
+      }
+      id
+    }
+    itemeffecttexts(where: {language_id: {_eq: 9}}) {
+      short_effect
+    }
+    itemsprites {
+      primary: sprites(path: "default")
+    }
+  }
+}

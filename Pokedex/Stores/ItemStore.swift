@@ -63,6 +63,24 @@ class ItemStore {
             throw StoreError.mapError(error)
         }
     }
+    
+    func searchItems(query: String) async throws -> [ItemSummary] {
+        do {
+            let response = try await httpClient.searchItems(query: query)
+            let summaries = response.item.map(ItemSummary.init(dto:))
+            try cacheSummaries(from: response.item, timestamp: Date())
+            if modelContext.hasChanges {
+                try modelContext.save()
+            }
+            return summaries
+        } catch {
+            logger.error("Failed to search items: \(error, privacy: .public)")
+            if let cached = try searchCachedItems(query: query), !cached.isEmpty {
+                return cached
+            }
+            throw StoreError.mapError(error)
+        }
+    }
 }
 
 // MARK: - Cache -
@@ -243,6 +261,31 @@ private extension ItemStore {
         )
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
+    }
+    
+    func searchCachedItems(query: String) throws -> [ItemSummary]? {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        
+        let descriptor = FetchDescriptor<CachedItemSummary>()
+        let cachedSummaries = try modelContext.fetch(descriptor)
+        guard !cachedSummaries.isEmpty else { return [] }
+        
+        let normalizedQuery = trimmed.lowercased()
+        let numericQuery = Int(trimmed)
+        
+        return try cachedSummaries
+            .compactMap { try makeSummary(from: $0) }
+            .filter { summary in
+                if let numericQuery, summary.id == numericQuery {
+                    return true
+                }
+                
+                let nameMatches = summary.name.lowercased().contains(normalizedQuery)
+                let categoryMatches = summary.category?.name.lowercased().contains(normalizedQuery) ?? false
+                let effectMatches = summary.shortEffect?.lowercased().contains(normalizedQuery) ?? false
+                return nameMatches || categoryMatches || effectMatches
+            }
     }
     
     func scheduleListRefresh(limit: Int, offset: Int) {

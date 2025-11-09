@@ -68,7 +68,7 @@ private extension ItemListScreen {
 }
 
 #Preview {
-    @Previewable @State var dependencies = PokemonStorePreviewDependencies()
+    @Previewable @State var dependencies = StorePreviewDependencies()
     
     PokeDexOverlay {
         NavigationStack {

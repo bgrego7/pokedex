@@ -56,6 +56,28 @@ final class ItemsStoreTests: XCTestCase {
         XCTAssertEqual(first.imageUrl?.absoluteString, "https://example.com/master-ball.png")
     }
     
+    func test_whenSearchingItems_expectForwardedQuery() async throws {
+        httpClient.itemsSearchResponse = .init(item: [
+            .fixture(id: 10, name: "Potion")
+        ])
+        
+        let results = try await subject.searchItems(query: "Potion")
+        XCTAssertEqual(httpClient.receivedItemsSearchQuery, "Potion")
+        XCTAssertEqual(results.first?.displayName, "Potion")
+    }
+    
+    func test_whenSearchFails_expectCachedFallback() async throws {
+        httpClient.itemsListResponse = .init(item: [
+            .fixture(id: 42, name: "Revive")
+        ])
+        _ = try await subject.getItemList(limit: 1, offset: 0)
+        
+        httpClient.itemsSearchError = URLError(.notConnectedToInternet)
+        
+        let cached = try await subject.searchItems(query: "Revive")
+        XCTAssertEqual(cached.first?.id, 42)
+    }
+    
     func test_whenItemDetailsCached_andClientFails_expectCachedResponse() async throws {
         httpClient.itemDetailsResponse = .init(item: [
             .fixture(id: 1, name: "Ultra Ball")

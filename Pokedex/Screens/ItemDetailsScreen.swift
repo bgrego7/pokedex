@@ -17,10 +17,10 @@ struct ItemDetailsScreen: View {
     @Environment(ItemStore.self) private var itemStore: ItemStore
     
     var body: some View {
-        content
+        content()
             .navigationTitle(item?.displayName ?? "Item")
             .navigationBarTitleDisplayMode(.inline)
-            .background(screenBackground)
+            .background(screenBackground())
             .toolbar {
                 ToolbarItem(id: "item-number", placement: .topBarTrailing) {
                     if let item {
@@ -62,7 +62,7 @@ struct ItemDetailsScreen: View {
 
 // MARK: - View builders -
 private extension ItemDetailsScreen {
-    @ViewBuilder var screenBackground: some View {
+    @ViewBuilder func screenBackground() -> some View {
         LinearGradient(
             colors: [
                 dominantColor,
@@ -79,7 +79,7 @@ private extension ItemDetailsScreen {
         item?.category?.badgeColor ?? Color.accentColor
     }
     
-    @ViewBuilder var content: some View {
+    @ViewBuilder func content() -> some View {
         if let item {
             detailsView(item: item)
         } else if let error = loadError {
@@ -224,7 +224,7 @@ private extension ItemDetailsScreen {
 }
 
 #Preview {
-    @Previewable @State var dependencies = PokemonStorePreviewDependencies()
+    @Previewable @State var dependencies = StorePreviewDependencies()
     
     return PokeDexOverlay {
         NavigationStack {

@@ -23,22 +23,26 @@ final class HTTPClientMock: HTTPClientProtocol {
     var searchResponse = PokemonListModel(pokemon: [])
     var detailsResponse: PokemonDetailsModel?
     var itemsListResponse = ItemListResponse(item: [])
+    var itemsSearchResponse = ItemListResponse(item: [])
     var itemDetailsResponse: ItemDetailsResponse?
     var listError: (any Error)?
     var searchError: (any Error)?
     var detailsError: (any Error)?
     var itemsListError: (any Error)?
+    var itemsSearchError: (any Error)?
     var itemDetailsError: (any Error)?
     
     private(set) var receivedListRequest: ListRequest?
     private(set) var receivedSearchQuery: String?
     private(set) var receivedDetailsId: Int?
     private(set) var receivedItemsListRequest: ItemListRequest?
+    private(set) var receivedItemsSearchQuery: String?
     private(set) var receivedItemDetailsId: Int?
     private(set) var listCallCount = 0
     private(set) var searchCallCount = 0
     private(set) var detailsCallCount = 0
     private(set) var itemsListCallCount = 0
+    private(set) var itemsSearchCallCount = 0
     private(set) var itemDetailsCallCount = 0
     
     func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
@@ -75,6 +79,15 @@ final class HTTPClientMock: HTTPClientProtocol {
         itemsListCallCount += 1
         receivedItemsListRequest = .init(limit: limit, offset: offset)
         return itemsListResponse
+    }
+    
+    func searchItems(query: String) async throws -> ItemListResponse {
+        if let itemsSearchError {
+            throw itemsSearchError
+        }
+        itemsSearchCallCount += 1
+        receivedItemsSearchQuery = query
+        return itemsSearchResponse
     }
     
     func getItemDetails(id: Int) async throws -> ItemDetailsResponse? {

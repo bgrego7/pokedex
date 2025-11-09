@@ -1,5 +1,5 @@
 //
-//  PokemonStorePreviewDependencies.swift
+//  StorePreviewDependencies.swift
 //  Pokedex
 //
 //  Created by Branimir Gregov on 17.10.2025..
@@ -7,7 +7,7 @@
 
 import SwiftData
 
-struct PokemonStorePreviewDependencies {
+struct StorePreviewDependencies {
     let container: ModelContainer
     let pokemonStore: PokemonStore
     let itemStore: ItemStore

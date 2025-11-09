@@ -310,7 +310,7 @@ private extension PokemonDetailsScreen {
 }
 
 #Preview {
-    @Previewable @State var dependencies = PokemonStorePreviewDependencies()
+    @Previewable @State var dependencies = StorePreviewDependencies()
     
     return PokeDexOverlay {
         NavigationStack {

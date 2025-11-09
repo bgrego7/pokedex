@@ -24,7 +24,8 @@ struct PreviewHTTPClient: HTTPClientProtocol {
         let normalizedQuery = trimmedQuery.lowercased()
         let results = allPokemon.filter { entry in
             entry.name.lowercased().contains(normalizedQuery) ||
-            entry.numberText.lowercased().contains(normalizedQuery)
+            entry.numberText.lowercased().contains(normalizedQuery) ||
+            entry.pokemonTypes.contains(where: { $0.typeId.description.contains(normalizedQuery) })
         }
         
         return PokemonListModel(pokemon: results)
@@ -37,6 +38,31 @@ struct PreviewHTTPClient: HTTPClientProtocol {
     func getItemList(limit: Int, offset: Int) async throws -> ItemListResponse {
         let page = Array(allItemSummaries.dropFirst(offset).prefix(limit))
         return ItemListResponse(item: page)
+    }
+    
+    func searchItems(query: String) async throws -> ItemListResponse {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return ItemListResponse(item: []) }
+        
+        let normalizedQuery = trimmed.lowercased()
+        let numericQuery = Int(trimmed)
+        
+        let results = allItemSummaries.filter { element in
+            if let numericQuery, element.id == numericQuery {
+                return true
+            }
+            
+            let nameMatches = element.names.first?.name.lowercased().contains(normalizedQuery) ?? false
+            let categoryMatches = element.category?.categoryNames.contains(where: { name in
+                name.name.lowercased().contains(normalizedQuery)
+            }) ?? false
+            let effectMatches = element.effectTexts?.contains(where: {
+                $0.shortEffect.lowercased().contains(normalizedQuery)
+            }) ?? false
+            return nameMatches || categoryMatches || effectMatches
+        }
+        
+        return ItemListResponse(item: results)
     }
     
     func getItemDetails(id: Int) async throws -> ItemDetailsResponse? {
