@@ -33,13 +33,6 @@ query PokemonDetailsQuery($pokemon_id: Int!) {
         }
       }
     }
-    pokemonabilities {
-      ability {
-        abilitynames(where: {language_id: {_eq: 9}}) {
-          name
-        }
-      }
-    }
     pokemonspecy {
       evolutionchain {
         pokemonspecies {

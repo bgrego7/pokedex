@@ -14,10 +14,6 @@ struct ItemListScreen: View {
     private let threshold = 6
     
     @State private var items: [ItemSummary] = []
-    @State private var isLoadingPage = false
-    @State private var hasMorePages = true
-    @State private var nextOffset = 0
-    @State private var loadError: StoreError?
 
     @Environment(ItemStore.self) private var itemStore: ItemStore
     
@@ -34,36 +30,6 @@ struct ItemListScreen: View {
                 ItemCard(item: item)
             }
         }
-    }
-}
-
-// MARK: - View Builders -
-private extension ItemListScreen {
-    @ViewBuilder func emptyState() -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: "shippingbox")
-                .font(.system(size: 36))
-                .foregroundStyle(.tertiary)
-            Text("No items yet")
-                .font(.headline)
-            Text("We couldn’t find any items to display yet. Pull to refresh to try again.")
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-        }
-        .padding(.vertical, 40)
-        .frame(maxWidth: .infinity)
-    }
-    
-    var loadingIndicator: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-            Text("Loading")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
     }
 }
 

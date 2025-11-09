@@ -163,6 +163,66 @@ final class PokemonStoreTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertEqual(results.first?.id, 25)
     }
+    
+    func test_whenGraphQLErrorThrown_expectStoreErrorGraphQL() async {
+        let gqlError = Data.GraphQLError.Error(message: "Boom", locations: nil)
+        httpClient.listError = Data.GraphQLError.errors([gqlError])
+        
+        do {
+            _ = try await subject.getPokemonList(limit: 1, offset: 0)
+            XCTFail("Expected graphQL error")
+        } catch let error as StoreError {
+            guard case .graphQL(let messages) = error else {
+                return XCTFail("Expected graphQL error, got \(error)")
+            }
+            XCTAssertEqual(messages, ["Boom"])
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+    
+    func test_whenSearchResultsCached_expectReuseWhenOffline() async throws {
+        httpClient.searchResponse = .init(pokemon: [.fixture(id: 7, name: "squirtle")])
+        let online = try await subject.searchPokemon(query: "Squirtle")
+        XCTAssertEqual(online.first?.id, 7)
+        
+        httpClient.searchError = URLError(.notConnectedToInternet)
+        let cached = try await subject.searchPokemon(query: "Squirtle")
+        XCTAssertEqual(cached.first?.id, 7)
+        XCTAssertEqual(httpClient.pokemonSearchCallCount, 2)
+    }
+    
+    func test_whenCachedListIsStale_expectBackgroundRefreshScheduled() async throws {
+        httpClient.listResponse = .init(pokemon: [.fixture(id: 3, name: "venusaur")])
+        let refreshExpectation = expectation(description: "background list refresh")
+        httpClient.onListRequest = { callCount in
+            if callCount == 2 {
+                refreshExpectation.fulfill()
+            }
+        }
+        _ = try await subject.getPokemonList(limit: 2, offset: 0)
+        try markPokemonListPageAsStale(limit: 2, offset: 0)
+        _ = try await subject.getPokemonList(limit: 2, offset: 0)
+        XCTAssertEqual(httpClient.listCallCount, 1, "Expected cached list to avoid immediate network call")
+        await fulfillment(of: [refreshExpectation], timeout: 2.0)
+    }
+    
+    func test_whenCachedDetailsAreStale_expectBackgroundRefreshScheduled() async throws {
+        await MainActor.run { httpClient.detailsResponse = .preview }
+        let refreshExpectation = expectation(description: "background details refresh")
+        httpClient.onDetailsRequest = { callCount in
+            if callCount == 2 {
+                refreshExpectation.fulfill()
+            }
+        }
+        let first = try await subject.getPokemonDetails(id: 1)
+        XCTAssertEqual(first.id, 1)
+        try markPokemonDetailsAsStale(id: 1)
+        let cached = try await subject.getPokemonDetails(id: 1)
+        XCTAssertEqual(cached.id, first.id)
+        XCTAssertEqual(httpClient.detailsCallCount, 1, "Expected cached details to avoid immediate network call")
+        await fulfillment(of: [refreshExpectation], timeout: 2.0)
+    }
 }
 
 // MARK: - Fixtures -
@@ -185,5 +245,32 @@ private extension PokemonListModel.Element {
                 )
             ]
         )
+    }
+}
+
+private extension PokemonStoreTests {
+    func markPokemonListPageAsStale(limit: Int, offset: Int) throws {
+        let key = CachedPokemonListPage.makeKey(offset: offset, limit: limit)
+        var descriptor = FetchDescriptor<CachedPokemonListPage>(
+            predicate: #Predicate { $0.cacheKey == key }
+        )
+        descriptor.fetchLimit = 1
+        guard let page = try modelContext.fetch(descriptor).first else {
+            return XCTFail("Expected cached page")
+        }
+        page.updatedAt = Date(timeIntervalSince1970: 0)
+        try modelContext.save()
+    }
+    
+    func markPokemonDetailsAsStale(id: Int) throws {
+        var descriptor = FetchDescriptor<CachedPokemonDetails>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+        guard let entry = try modelContext.fetch(descriptor).first else {
+            return XCTFail("Expected cached details entry")
+        }
+        entry.updatedAt = Date(timeIntervalSince1970: 0)
+        try modelContext.save()
     }
 }

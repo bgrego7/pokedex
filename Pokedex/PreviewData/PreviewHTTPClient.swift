@@ -23,9 +23,9 @@ struct PreviewHTTPClient: HTTPClientProtocol {
         
         let normalizedQuery = trimmedQuery.lowercased()
         let results = allPokemon.filter { entry in
-            entry.name.lowercased().contains(normalizedQuery) ||
-            entry.numberText.lowercased().contains(normalizedQuery) ||
-            entry.pokemonTypes.contains(where: { $0.typeId.description.contains(normalizedQuery) })
+            Int(normalizedQuery) == nil && entry.name.lowercased().contains(normalizedQuery) ||
+            entry.id == Int(normalizedQuery) ||
+            entry.pokemonTypes.contains(where: { PokemonType(rawValue: $0.typeId).flatMap { String(describing: $0) }?.contains(normalizedQuery) ?? false })
         }
         
         return PokemonListModel(pokemon: results)

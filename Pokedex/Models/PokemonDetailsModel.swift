@@ -36,22 +36,6 @@ struct PokemonDetailsModel: Codable {
             let fallback: String?
         }
         
-        struct PokemonAbility: Codable {
-            struct Ability: Codable {
-                struct AbilityName: Codable {
-                    let name: String
-                }
-                
-                let abilityNames: [AbilityName]
-                
-                enum CodingKeys: String, CodingKey {
-                    case abilityNames = "abilitynames"
-                }
-            }
-            
-            let ability: Ability
-        }
-        
         struct PokemonStatsAggregate: Codable {
             struct Node: Codable {
                 struct Stat: Codable {
@@ -136,7 +120,6 @@ struct PokemonDetailsModel: Codable {
         let height: Int
         let pokemonTypes: [PokemonType]
         let sprites: [PokemonSprites]
-        let abilities: [PokemonAbility]
         let pokemonStatsAggregate: PokemonStatsAggregate
         let pokemonSpecy: PokemonSpecy?
         
@@ -147,7 +130,6 @@ struct PokemonDetailsModel: Codable {
             case height
             case pokemonTypes = "pokemontypes"
             case sprites = "pokemonsprites"
-            case abilities = "pokemonabilities"
             case pokemonStatsAggregate = "pokemonstats_aggregate"
             case pokemonSpecy = "pokemonspecy"
         }

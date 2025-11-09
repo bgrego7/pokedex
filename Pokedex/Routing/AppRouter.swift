@@ -35,6 +35,6 @@ class AppRouter {
     }
     
     func dismiss() {
-        path.removeLast()
+        let _ = path.popLast()
     }
 }

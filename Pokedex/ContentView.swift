@@ -37,7 +37,7 @@ struct ContentView: View {
                 }
             }
             
-            Tab(value: AppTab.search, role: .search) {
+            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 PokeDexOverlay {
                     NavigationStack(path: $searchRouter.path) {
                         AppRoute.destination(for: .search)

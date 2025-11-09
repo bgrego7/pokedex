@@ -63,4 +63,38 @@ final class PokedexUITests: XCTestCase {
         let statsLabel = app.staticTexts["Sp. Att"]
         XCTAssertTrue(statsLabel.waitForExistence(timeout: 5))
     }
+    
+    func testItemsTabLoadsAndOpensDetail() {
+        app.launch()
+        
+        let itemsTab = app.tabBars.buttons["Items"]
+        XCTAssertTrue(itemsTab.waitForExistence(timeout: 5))
+        itemsTab.tap()
+        
+        let masterBall = app.staticTexts["Master Ball"]
+        XCTAssertTrue(masterBall.waitForExistence(timeout: 5))
+        masterBall.tap()
+        
+        let itemEffect = app.staticTexts["Catches a wild Pokémon every time."]
+        XCTAssertTrue(itemEffect.waitForExistence(timeout: 5))
+    }
+    
+    func testSearchTabFindsPokemonAndItem() {
+        app.launch()
+        
+        let searchTab = app.tabBars.buttons["Search"]
+        XCTAssertTrue(searchTab.waitForExistence(timeout: 5))
+        searchTab.tap()
+        
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("1")
+        
+        let bulbasaurButton = app.buttons["#001, Bulbasaur"]
+        XCTAssertTrue(bulbasaurButton.waitForExistence(timeout: 5))
+        
+        let masterBall = app.staticTexts["Master Ball"]
+        XCTAssertTrue(masterBall.waitForExistence(timeout: 5))
+    }
 }

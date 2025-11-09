@@ -37,6 +37,10 @@ struct SearchScreen: View {
         }
         .searchable(text: $searchText)
         .task(id: searchText) {
+            //debounce
+            try? await Task.sleep(for: .seconds(0.5))
+            if Task.isCancelled { return }
+            
             await search(query: searchText)
         }
         .toolbarVisibility(.hidden, for: .navigationBar)

@@ -25,13 +25,6 @@ extension PokemonDetailsModel {
                         fallback: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"
                     )
                 ],
-                abilities: ["Overgrow, Chlorophyll"].map {
-                    .init(
-                        ability: .init(
-                            abilityNames: [.init(name: $0)]
-                        )
-                    )
-                },
                 pokemonStatsAggregate: PokemonDetailsModel.Element.PokemonStatsAggregate(nodes: [
                     ("HP", 45, 255),
                     ("Attack", 49, 190),

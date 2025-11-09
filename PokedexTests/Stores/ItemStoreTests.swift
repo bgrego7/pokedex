@@ -78,6 +78,19 @@ final class ItemsStoreTests: XCTestCase {
         XCTAssertEqual(cached.first?.id, 42)
     }
     
+    func test_whenItemSearchResultsCached_expectReuseWhenOffline() async throws {
+        httpClient.itemsSearchResponse = .init(item: [
+            .fixture(id: 77, name: "Full Restore")
+        ])
+        let online = try await subject.searchItems(query: "Full Restore")
+        XCTAssertEqual(online.first?.id, 77)
+        
+        httpClient.itemsSearchError = URLError(.cannotFindHost)
+        let cached = try await subject.searchItems(query: "Full Restore")
+        XCTAssertEqual(cached.first?.id, 77)
+        XCTAssertEqual(httpClient.itemsSearchCallCount, 2)
+    }
+    
     func test_whenItemDetailsCached_andClientFails_expectCachedResponse() async throws {
         httpClient.itemDetailsResponse = .init(item: [
             .fixture(id: 1, name: "Ultra Ball")
