@@ -14,6 +14,8 @@ struct ItemCard: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(item.displayName)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .font(.headline)
                 .foregroundStyle(.primary)
             
@@ -37,7 +39,8 @@ struct ItemCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .font(.caption.bold())
-                    .padding(6)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
                     .foregroundStyle(category.badgeColor)
                     .background(
                         Capsule()
