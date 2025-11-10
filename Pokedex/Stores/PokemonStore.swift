@@ -57,7 +57,7 @@ class PokemonStore {
             return summaries
         } catch {
             logger.error("Failed to search pokemon: \(error, privacy: .public)")
-            if let cached = try searchCachedPokemon(query: query), !cached.isEmpty {
+            if let cached = try searchCachedPokemon(query: query) {
                 return cached
             }
             throw StoreError.mapError(error)
@@ -127,7 +127,7 @@ private extension PokemonStore {
         
         let summaries = try page.pokemonIDs.compactMap { id -> PokemonSummary? in
             guard let cached = try fetchSummaryEntity(id: id) else { return nil }
-            return try makeSummary(from: cached)
+            return makeSummary(from: cached)
         }
         
         guard summaries.count == page.pokemonIDs.count else {
@@ -159,9 +159,14 @@ private extension PokemonStore {
         return try modelContext.fetch(descriptor).first
     }
     
-    func makeSummary(from cached: CachedPokemonSummary) throws -> PokemonSummary {
-        let dto = try PokemonListModel.Element.decode(from: cached.payload)
-        return PokemonSummary(dto: dto)
+    func makeSummary(from cached: CachedPokemonSummary) -> PokemonSummary {
+        let types = cached.typeIDs.compactMap { PokemonType(rawValue: $0) }
+        return PokemonSummary(
+            id: cached.id,
+            name: cached.name,
+            types: types,
+            imageUrl: cached.imageUrl.flatMap(URL.init(string:))
+        )
     }
     
     func cacheListResponse(
@@ -195,15 +200,23 @@ private extension PokemonStore {
         guard !elements.isEmpty else { return }
         
         for element in elements {
-            let payload = try element.encodedPayload()
+            let typeIDs = element.pokemonTypes.map(\.typeId)
+            let imageUrl = element.imageUrl?.absoluteString
+            
             if let cached = try fetchSummaryEntity(id: element.id) {
-                cached.payload = payload
-                cached.updatedAt = timestamp
+                cached.update(
+                    name: element.name,
+                    typeIDs: typeIDs,
+                    imageUrl: imageUrl,
+                    timestamp: timestamp
+                )
             } else {
                 modelContext.insert(
                     CachedPokemonSummary(
                         id: element.id,
-                        payload: payload,
+                        name: element.name,
+                        typeIDs: typeIDs,
+                        imageUrl: imageUrl,
                         updatedAt: timestamp
                     )
                 )
@@ -223,29 +236,39 @@ private extension PokemonStore {
             return nil
         }
         
-        let dto = try PokemonDetailsModel.Element.decode(from: cached.payload)
-        guard let details = PokemonDetails(dto: dto) else {
-            modelContext.delete(cached)
-            if modelContext.hasChanges {
-                try modelContext.save()
-            }
-            return nil
-        }
-        
+        let details = makeDetails(from: cached)
         let isStale = Date().timeIntervalSince(cached.updatedAt) > Constants.cacheTTL
         return (details, isStale)
     }
     
     func cacheDetailsResponse(dto: PokemonDetailsModel.Element, timestamp: Date) throws {
-        let payload = try dto.encodedPayload()
+        let typeEntries = makeTypeEntries(from: dto)
+        let statEntries = makeStatEntries(from: dto)
+        let evolutionEntries = makeEvolutionEntries(from: dto)
+        let imageUrl = dto.imageUrl?.absoluteString
+        
         if let cached = try fetchCachedDetailsEntity(id: dto.id) {
-            cached.payload = payload
-            cached.updatedAt = timestamp
+            cached.update(
+                name: dto.name,
+                imageUrl: imageUrl,
+                height: dto.height,
+                weight: dto.weight,
+                types: typeEntries,
+                stats: statEntries,
+                evolutions: evolutionEntries,
+                timestamp: timestamp
+            )
         } else {
             modelContext.insert(
                 CachedPokemonDetails(
                     id: dto.id,
-                    payload: payload,
+                    name: dto.name,
+                    imageUrl: imageUrl,
+                    height: dto.height,
+                    weight: dto.weight,
+                    types: typeEntries,
+                    stats: statEntries,
+                    evolutions: evolutionEntries,
                     updatedAt: timestamp
                 )
             )
@@ -270,17 +293,15 @@ private extension PokemonStore {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
         
-        let descriptor = FetchDescriptor<CachedPokemonSummary>()
+        let normalizedQuery = trimmed.lowercased()
+        let predicate = #Predicate<CachedPokemonSummary> { summary in
+            summary.searchableName.contains(normalizedQuery) ||
+            summary.searchableNumber.contains(normalizedQuery)
+        }
+        let descriptor = FetchDescriptor<CachedPokemonSummary>(predicate: predicate)
         let cachedSummaries = try modelContext.fetch(descriptor)
         guard !cachedSummaries.isEmpty else { return [] }
-        
-        let normalizedQuery = trimmed.lowercased()
-        return try cachedSummaries
-            .compactMap { try makeSummary(from: $0) }
-            .filter { summary in
-                summary.name.lowercased().contains(normalizedQuery) ||
-                summary.numberText.lowercased().contains(normalizedQuery)
-            }
+        return cachedSummaries.map(makeSummary)
     }
     
     func scheduleListRefresh(limit: Int, offset: Int) {
@@ -306,6 +327,87 @@ private extension PokemonStore {
                     self.logger.error("Background refresh of pokemon details failed: \(error, privacy: .public)")
                 }
             }
+        }
+    }
+    
+    func makeDetails(from cached: CachedPokemonDetails) -> PokemonDetails {
+        let types: [PokemonDetails.TypeInfo] = cached.types.compactMap { entry in
+            let color = PokemonType(rawValue: entry.id)?.color ?? PokemonType.unknown.color
+            return PokemonDetails.TypeInfo(id: entry.id, name: entry.name, color: color)
+        }
+        
+        let stats = cached.stats.map {
+            PokemonDetails.Stat(
+                id: $0.id,
+                name: $0.name,
+                value: $0.value,
+                ratioOfMax: $0.ratioOfMax
+            )
+        }
+        
+        let evolutions = cached.evolutions.map {
+            PokemonDetails.Evolution(
+                id: $0.id,
+                name: $0.name,
+                order: $0.order,
+                imageUrl: $0.imageUrl.flatMap(URL.init(string:))
+            )
+        }
+        
+        let weightText = String(format: "%.1f kg", Double(cached.weight) / 10)
+        let heightText = String(format: "%.1f m", Double(cached.height) / 10)
+        
+        return PokemonDetails(
+            id: cached.id,
+            name: cached.name,
+            imageUrl: cached.imageUrl.flatMap(URL.init(string:)),
+            weightText: weightText,
+            heightText: heightText,
+            types: types,
+            stats: stats,
+            evolutions: evolutions
+        )
+    }
+    
+    func makeTypeEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonTypeInfo] {
+        dto.pokemonTypes.compactMap { type in
+            guard let name = type.type.typeNames.first?.name else {
+                return nil
+            }
+            
+            return CachedPokemonTypeInfo(id: type.typeId, name: name)
+        }
+    }
+    
+    func makeStatEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonStat] {
+        dto.pokemonStatsAggregate.nodes.compactMap { node in
+            guard let statName = node.stat.statNames.first?.name else {
+                return nil
+            }
+            
+            let normalizedName = statName
+                .replacingOccurrences(of: "Special Defense", with: "Sp. Def")
+                .replacingOccurrences(of: "Special Attack", with: "Sp. Att")
+            let maxValue = node.stat.pokemonStatsAggregate.aggregate.max.baseStat
+            let ratio = maxValue == 0 ? 0 : Double(node.baseStat) / Double(maxValue)
+            
+            return CachedPokemonStat(
+                id: normalizedName,
+                name: normalizedName,
+                value: node.baseStat,
+                ratioOfMax: ratio
+            )
+        }
+    }
+    
+    func makeEvolutionEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonEvolution] {
+        dto.evolutionChainPokemon.map { pokemon in
+            CachedPokemonEvolution(
+                id: pokemon.id,
+                name: pokemon.name,
+                order: pokemon.order,
+                imageUrl: pokemon.imageUrl?.absoluteString
+            )
         }
     }
 }

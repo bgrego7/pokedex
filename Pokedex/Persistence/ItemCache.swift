@@ -11,13 +11,53 @@ import SwiftData
 @Model
 final class CachedItemSummary {
     @Attribute(.unique) var id: Int
-    var payload: Data
+    var name: String
+    var searchableName: String
+    var category: CachedItemCategory?
+    var searchableCategoryName: String
+    var shortEffect: String?
+    var searchableShortEffect: String
+    var imageUrl: String?
     var updatedAt: Date
     
-    init(id: Int, payload: Data, updatedAt: Date) {
+    init(
+        id: Int,
+        name: String,
+        category: CachedItemCategory?,
+        shortEffect: String?,
+        imageUrl: String?,
+        updatedAt: Date
+    ) {
         self.id = id
-        self.payload = payload
+        self.name = name
+        self.category = category
+        self.shortEffect = shortEffect
+        self.imageUrl = imageUrl
         self.updatedAt = updatedAt
+        self.searchableName = Self.normalize(name)
+        self.searchableCategoryName = Self.normalize(category?.name ?? "")
+        self.searchableShortEffect = Self.normalize(shortEffect ?? "")
+    }
+    
+    func update(
+        name: String,
+        category: CachedItemCategory?,
+        shortEffect: String?,
+        imageUrl: String?,
+        timestamp: Date
+    ) {
+        self.name = name
+        self.category = category
+        self.shortEffect = shortEffect
+        self.imageUrl = imageUrl
+        self.updatedAt = timestamp
+        self.searchableName = Self.normalize(name)
+        self.searchableCategoryName = Self.normalize(category?.name ?? "")
+        self.searchableShortEffect = Self.normalize(shortEffect ?? "")
+    }
+    
+    private static func normalize(_ value: String) -> String {
+        value.lowercased()
     }
 }
 
@@ -53,36 +93,49 @@ final class CachedItemListPage {
 @Model
 final class CachedItemDetails {
     @Attribute(.unique) var id: Int
-    var payload: Data
+    var name: String
+    var category: CachedItemCategory?
+    var shortEffect: String?
+    var effect: String?
+    var imageUrl: String?
     var updatedAt: Date
     
-    init(id: Int, payload: Data, updatedAt: Date) {
+    init(
+        id: Int,
+        name: String,
+        category: CachedItemCategory?,
+        shortEffect: String?,
+        effect: String?,
+        imageUrl: String?,
+        updatedAt: Date
+    ) {
         self.id = id
-        self.payload = payload
+        self.name = name
+        self.category = category
+        self.shortEffect = shortEffect
+        self.effect = effect
+        self.imageUrl = imageUrl
         self.updatedAt = updatedAt
     }
+    
+    func update(
+        name: String,
+        category: CachedItemCategory?,
+        shortEffect: String?,
+        effect: String?,
+        imageUrl: String?,
+        timestamp: Date
+    ) {
+        self.name = name
+        self.category = category
+        self.shortEffect = shortEffect
+        self.effect = effect
+        self.imageUrl = imageUrl
+        self.updatedAt = timestamp
+    }
 }
 
-extension ItemListResponse.Item {
-    func encodedPayload() throws -> Data {
-        let encoder = JSONEncoder()
-        return try encoder.encode(self)
-    }
-    
-    static func decode(from data: Data) throws -> Self {
-        let decoder = JSONDecoder()
-        return try decoder.decode(Self.self, from: data)
-    }
-}
-
-extension ItemDetailsResponse.Item {
-    func encodedPayload() throws -> Data {
-        let encoder = JSONEncoder()
-        return try encoder.encode(self)
-    }
-    
-    static func decode(from data: Data) throws -> Self {
-        let decoder = JSONDecoder()
-        return try decoder.decode(Self.self, from: data)
-    }
+struct CachedItemCategory: Codable, Equatable {
+    let id: Int
+    let name: String
 }

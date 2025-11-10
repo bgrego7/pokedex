@@ -75,7 +75,7 @@ class ItemStore {
             return summaries
         } catch {
             logger.error("Failed to search items: \(error, privacy: .public)")
-            if let cached = try searchCachedItems(query: query), !cached.isEmpty {
+            if let cached = try searchCachedItems(query: query) {
                 return cached
             }
             throw StoreError.mapError(error)
@@ -123,7 +123,7 @@ private extension ItemStore {
         
         let summaries = try page.itemIDs.compactMap { id -> ItemSummary? in
             guard let cached = try fetchSummaryEntity(id: id) else { return nil }
-            return try makeSummary(from: cached)
+            return makeSummary(from: cached)
         }
         
         guard summaries.count == page.itemIDs.count else {
@@ -155,9 +155,14 @@ private extension ItemStore {
         return try modelContext.fetch(descriptor).first
     }
     
-    func makeSummary(from cached: CachedItemSummary) throws -> ItemSummary {
-        let dto = try ItemListResponse.Item.decode(from: cached.payload)
-        return ItemSummary(dto: dto)
+    func makeSummary(from cached: CachedItemSummary) -> ItemSummary {
+        ItemSummary(
+            id: cached.id,
+            name: cached.name,
+            category: makeCategory(from: cached.category),
+            shortEffect: cached.shortEffect,
+            imageUrl: cached.imageUrl.flatMap(URL.init(string:))
+        )
     }
     
     func cacheListResponse(
@@ -191,15 +196,27 @@ private extension ItemStore {
         guard !elements.isEmpty else { return }
         
         for element in elements {
-            let payload = try element.encodedPayload()
+            let name = element.names.first?.name ?? ""
+            let category = makeCategory(from: element.category)
+            let shortEffect = element.effectTexts?.first?.shortEffect
+            let imageUrl = element.sprites.first?.primary
+            
             if let cached = try fetchSummaryEntity(id: element.id) {
-                cached.payload = payload
-                cached.updatedAt = timestamp
+                cached.update(
+                    name: name,
+                    category: category,
+                    shortEffect: shortEffect,
+                    imageUrl: imageUrl,
+                    timestamp: timestamp
+                )
             } else {
                 modelContext.insert(
                     CachedItemSummary(
                         id: element.id,
-                        payload: payload,
+                        name: name,
+                        category: category,
+                        shortEffect: shortEffect,
+                        imageUrl: imageUrl,
                         updatedAt: timestamp
                     )
                 )
@@ -219,30 +236,36 @@ private extension ItemStore {
             return nil
         }
         
-        do {
-            let dto = try ItemDetailsResponse.Item.decode(from: cached.payload)
-            let details = ItemDetails(dto: dto)
-            let isStale = Date().timeIntervalSince(cached.updatedAt) > Constants.cacheTTL
-            return (details, isStale)
-        } catch {
-            modelContext.delete(cached)
-            if modelContext.hasChanges {
-                try modelContext.save()
-            }
-            return nil
-        }
+        let details = makeDetails(from: cached)
+        let isStale = Date().timeIntervalSince(cached.updatedAt) > Constants.cacheTTL
+        return (details, isStale)
     }
     
     func cacheDetailsResponse(dto: ItemDetailsResponse.Item, timestamp: Date) throws {
-        let payload = try dto.encodedPayload()
+        let name = dto.names.first?.name ?? ""
+        let category = makeCategory(from: dto.category)
+        let shortEffect = dto.effectTexts?.first?.shortEffect
+        let effect = dto.effectTexts?.first?.effect
+        let imageUrl = dto.sprites.first?.image
+        
         if let cached = try fetchCachedDetailsEntity(id: dto.id) {
-            cached.payload = payload
-            cached.updatedAt = timestamp
+            cached.update(
+                name: name,
+                category: category,
+                shortEffect: shortEffect,
+                effect: effect,
+                imageUrl: imageUrl,
+                timestamp: timestamp
+            )
         } else {
             modelContext.insert(
                 CachedItemDetails(
                     id: dto.id,
-                    payload: payload,
+                    name: name,
+                    category: category,
+                    shortEffect: shortEffect,
+                    effect: effect,
+                    imageUrl: imageUrl,
                     updatedAt: timestamp
                 )
             )
@@ -267,25 +290,27 @@ private extension ItemStore {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
         
-        let descriptor = FetchDescriptor<CachedItemSummary>()
-        let cachedSummaries = try modelContext.fetch(descriptor)
-        guard !cachedSummaries.isEmpty else { return [] }
-        
         let normalizedQuery = trimmed.lowercased()
-        let numericQuery = Int(trimmed)
-        
-        return try cachedSummaries
-            .compactMap { try makeSummary(from: $0) }
-            .filter { summary in
-                if let numericQuery, summary.id == numericQuery {
-                    return true
-                }
-                
-                let nameMatches = summary.name.lowercased().contains(normalizedQuery)
-                let categoryMatches = summary.category?.name.lowercased().contains(normalizedQuery) ?? false
-                let effectMatches = summary.shortEffect?.lowercased().contains(normalizedQuery) ?? false
-                return nameMatches || categoryMatches || effectMatches
+        let predicate: Predicate<CachedItemSummary>
+        if let numericQuery = Int(trimmed) {
+            predicate = #Predicate { summary in
+                summary.id == numericQuery ||
+                summary.searchableName.contains(normalizedQuery) ||
+                summary.searchableCategoryName.contains(normalizedQuery) ||
+                summary.searchableShortEffect.contains(normalizedQuery)
             }
+        } else {
+            predicate = #Predicate { summary in
+                summary.searchableName.contains(normalizedQuery) ||
+                summary.searchableCategoryName.contains(normalizedQuery) ||
+                summary.searchableShortEffect.contains(normalizedQuery)
+            }
+        }
+        
+        let descriptor = FetchDescriptor<CachedItemSummary>(predicate: predicate)
+        let results = try modelContext.fetch(descriptor)
+        guard !results.isEmpty else { return [] }
+        return results.map(makeSummary)
     }
     
     func scheduleListRefresh(limit: Int, offset: Int) {
@@ -314,5 +339,41 @@ private extension ItemStore {
                 self.logger.error("Background refresh of item details failed: \(error, privacy: .public)")
             }
         }
+    }
+    
+    func makeCategory(from cached: CachedItemCategory?) -> ItemSummary.Category? {
+        guard let cached else { return nil }
+        return ItemSummary.Category(id: cached.id, name: cached.name)
+    }
+    
+    func makeCategory(from category: ItemListResponse.Item.ItemCategory?) -> CachedItemCategory? {
+        guard
+            let category,
+            let name = category.categoryNames.first?.name
+        else {
+            return nil
+        }
+        return CachedItemCategory(id: category.id, name: name)
+    }
+    
+    func makeCategory(from category: ItemDetailsResponse.Item.ItemCategory?) -> CachedItemCategory? {
+        guard
+            let category,
+            let name = category.categoryNames.first?.name
+        else {
+            return nil
+        }
+        return CachedItemCategory(id: category.id, name: name)
+    }
+    
+    func makeDetails(from cached: CachedItemDetails) -> ItemDetails {
+        ItemDetails(
+            id: cached.id,
+            name: cached.name,
+            category: makeCategory(from: cached.category),
+            shortEffect: cached.shortEffect,
+            effect: cached.effect,
+            imageUrl: cached.imageUrl.flatMap(URL.init(string:))
+        )
     }
 }
