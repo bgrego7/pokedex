@@ -1,23 +1,23 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The main SwiftUI target lives in `pokedex/` (`pokedexApp.swift`, `ContentView.swift`, `Item.swift`). Assets stay in `pokedex/Assets.xcassets`; add new sets before use. Mirror the production layout inside `pokedexTests/` and `pokedexUITests/`, keeping fixtures next to the specs that consume them.
+The main SwiftUI target lives in `Pokedex/` (`PokedexApp.swift`, `ContentView.swift`, `Item.swift`). Assets stay in `Pokedex/Assets.xcassets`; add new sets before use. Mirror the production layout inside `PokedexTests/` and `PokedexUITests/`, keeping fixtures next to the specs that consume them.
 
 ## Build, Test & Development Commands
 Use Xcode 15+ or the CLI:
 - `xed .` opens the project.
-- `xcodebuild -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17' build` compiles against the chosen simulator.
-- `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` runs unit + UI bundles.
-- `xcodebuild clean -scheme pokedex` clears derived data when builds misbehave. SwiftLint is not integrated; run personal linters manually.
+- `xcodebuild -scheme Pokedex -destination 'platform=iOS Simulator,name=iPhone 17' build` compiles against the chosen simulator.
+- `xcodebuild test -scheme Pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` runs unit + UI bundles.
+- `xcodebuild clean -scheme Pokedex` clears derived data when builds misbehave. SwiftLint is not integrated; run personal linters manually.
 
 ## Coding Style & Naming Conventions
 Follow Swift API design: four-space indentation, same-line braces, and concise extensions. Use UpperCamelCase types, lowerCamelCase members, and prefer `let` until mutation is required. Keep SwiftUI views lean, extracting helpers once bodies grow past ~20 lines, and organise related code with `// MARK:` pragmas.
 
 ## Testing Guidelines
-Tests use XCTest. Name files/classes `{Subject}Tests` and methods `test_whenCondition_expectResult`. UI specs boot via `pokedexUITestsLaunchTests`, reset simulator state in `setUpWithError`, replace recorder output with explicit waits, and store fixtures beside the tests that read them.
+Tests use XCTest. Name files/classes `{Subject}Tests` and methods `test_whenCondition_expectResult`. UI specs boot via `PokedexUITestsLaunchTests`, reset simulator state in `setUpWithError`, replace recorder output with explicit waits, and store fixtures beside the tests that read them.
 
 ## Commit & Pull Request Guidelines
-Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` passed. Use Draft status until requirements are met.
+Keep commit subjects under 60 characters and in the imperative mood (e.g., "Add list row skeleton"); squash fixups locally. PRs need a concise summary, media for UI changes, relevant issue links, and confirmation that `xcodebuild test -scheme Pokedex -destination 'platform=iOS Simulator,name=iPhone 17'` passed. Use Draft status until requirements are met.
 
 ## SwiftUI Architecture Insights
 https://azamsharp.com/2023/02/28/building-large-scale-apps-swiftui.html
