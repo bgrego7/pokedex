@@ -64,7 +64,7 @@ struct PokemonDetails: Identifiable, Equatable {
 }
 
 extension PokemonDetails {
-    init?(dto: PokemonDetailsModel.Element) {
+    init?(dto: PokemonDetailsResponse.Element) {
         let heightMeters = Double(dto.height) / 10
         let weightKilograms = Double(dto.weight) / 10
         

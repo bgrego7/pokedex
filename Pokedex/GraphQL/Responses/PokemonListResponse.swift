@@ -1,5 +1,5 @@
 //
-//  PokemonListModel.swift
+//  PokemonListResponse.swift
 //  pokedex
 //
 //  Created by Branimir Gregov on 22.10.2025..
@@ -10,7 +10,7 @@ import SwiftUI
 
 private typealias GlobalPokemonType = PokemonType
 
-struct PokemonListModel: Codable {
+struct PokemonListResponse: Codable {
     struct Element: Codable, Identifiable {
         struct PokemonType: Codable {
             let typeId: Int
@@ -43,7 +43,7 @@ struct PokemonListModel: Codable {
 
 
 
-extension PokemonListModel.Element {
+extension PokemonListResponse.Element {
     var imageUrl: URL? {
         guard let string = sprites.first?.primary ?? sprites.first?.fallback else { return nil }
         return URL(string: string)

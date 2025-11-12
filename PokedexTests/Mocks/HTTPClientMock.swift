@@ -14,68 +14,63 @@ final class HTTPClientMock: HTTPClientProtocol {
         let offset: Int
     }
     
-    struct ItemListRequest {
-        let limit: Int
-        let offset: Int
-    }
-    
-    var listResponse = PokemonListModel(pokemon: [])
-    var searchResponse = PokemonListModel(pokemon: [])
-    var detailsResponse: PokemonDetailsModel?
+    var pokemonListResponse = PokemonListResponse(pokemon: [])
+    var pokemonSearchResponse = PokemonListResponse(pokemon: [])
+    var pokemonDetailsResponse: PokemonDetailsResponse?
     var itemsListResponse = ItemListResponse(item: [])
     var itemsSearchResponse = ItemListResponse(item: [])
     var itemDetailsResponse: ItemDetailsResponse?
-    var listError: (any Error)?
-    var searchError: (any Error)?
-    var detailsError: (any Error)?
+    var pokemonListError: (any Error)?
+    var pokemonSearchError: (any Error)?
+    var pokemonDetailsError: (any Error)?
     var itemsListError: (any Error)?
     var itemsSearchError: (any Error)?
     var itemDetailsError: (any Error)?
-    var onListRequest: ((Int) -> Void)?
-    var onDetailsRequest: ((Int) -> Void)?
+    var onPokemonListRequest: ((Int) -> Void)?
+    var onPokemonDetailsRequest: ((Int) -> Void)?
     var onItemsListRequest: ((Int) -> Void)?
     var onItemDetailsRequest: ((Int) -> Void)?
     
-    private(set) var receivedListRequest: ListRequest?
-    private(set) var receivedSearchQuery: String?
-    private(set) var receivedDetailsId: Int?
-    private(set) var receivedItemsListRequest: ItemListRequest?
+    private(set) var receivedPokemonListRequest: ListRequest?
+    private(set) var receivedPokemonSearchQuery: String?
+    private(set) var receivedPokemonDetailsId: Int?
+    private(set) var receivedItemsListRequest: ListRequest?
     private(set) var receivedItemsSearchQuery: String?
     private(set) var receivedItemDetailsId: Int?
-    private(set) var listCallCount = 0
+    private(set) var pokemonListCallCount = 0
     private(set) var pokemonSearchCallCount = 0
-    private(set) var detailsCallCount = 0
+    private(set) var pokemonDetailsCallCount = 0
     private(set) var itemsListCallCount = 0
     private(set) var itemsSearchCallCount = 0
     private(set) var itemDetailsCallCount = 0
     
-    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
-        listCallCount += 1
-        if let listError {
-            throw listError
+    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListResponse {
+        pokemonListCallCount += 1
+        if let pokemonListError {
+            throw pokemonListError
         }
-        receivedListRequest = .init(limit: limit, offset: offset)
-        onListRequest?(listCallCount)
-        return listResponse
+        receivedPokemonListRequest = .init(limit: limit, offset: offset)
+        onPokemonListRequest?(pokemonListCallCount)
+        return pokemonListResponse
     }
     
-    func searchPokemon(query: String) async throws -> PokemonListModel {
+    func searchPokemon(query: String) async throws -> PokemonListResponse {
         pokemonSearchCallCount += 1
-        if let searchError {
-            throw searchError
+        if let pokemonSearchError {
+            throw pokemonSearchError
         }
-        receivedSearchQuery = query
-        return searchResponse
+        receivedPokemonSearchQuery = query
+        return pokemonSearchResponse
     }
     
-    func getPokemonDetails(id: Int) async throws -> PokemonDetailsModel? {
-        detailsCallCount += 1
-        if let detailsError {
-            throw detailsError
+    func getPokemonDetails(id: Int) async throws -> PokemonDetailsResponse? {
+        pokemonDetailsCallCount += 1
+        if let pokemonDetailsError {
+            throw pokemonDetailsError
         }
-        receivedDetailsId = id
-        onDetailsRequest?(detailsCallCount)
-        return detailsResponse
+        receivedPokemonDetailsId = id
+        onPokemonDetailsRequest?(pokemonDetailsCallCount)
+        return pokemonDetailsResponse
     }
     
     func getItemList(limit: Int, offset: Int) async throws -> ItemListResponse {

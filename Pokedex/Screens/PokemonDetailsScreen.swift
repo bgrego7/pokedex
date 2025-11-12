@@ -168,12 +168,12 @@ private extension PokemonDetailsScreen {
         
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 16) {
-                ForEach(Array(evolutions.enumerated()), id: \.element.id) { index, evolution in
+                ForEach(evolutions, id: \.id) { evolution in
                     NavigationLink(value: AppRoute.pokemonDetails(id: evolution.id)) {
                         evolutionCard(evolution: evolution, isCurrent: evolution.id == pokemon.id)
                     }
                     
-                    if index < evolutions.count - 1 {
+                    if evolution != evolutions.last {
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
@@ -244,33 +244,6 @@ private extension PokemonDetailsScreen {
                             .fill(type.color)
                     )
             }
-        }
-    }
-
-    func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(title)
-                .font(.headline)
-
-            content()
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color(.secondarySystemBackground))
-                .shadow(radius: 5)
-        )
-    }
-
-    func infoRow(title: String, value: String) -> some View {
-        HStack {
-            Text(title)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .font(.subheadline.weight(.semibold))
         }
     }
 }

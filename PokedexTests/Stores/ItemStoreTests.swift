@@ -52,7 +52,9 @@ final class ItemsStoreTests: XCTestCase {
         XCTAssertEqual(httpClient.receivedItemsListRequest?.offset, 24)
         XCTAssertEqual(first.id, 100)
         XCTAssertEqual(first.displayName, "Master Ball")
+        XCTAssertEqual(first.category?.id, 34)
         XCTAssertEqual(first.category?.name, "Standard balls")
+        XCTAssertEqual(first.shortEffect, "Catches a wild Pokémon every time.")
         XCTAssertEqual(first.imageUrl?.absoluteString, "https://example.com/master-ball.png")
     }
     
@@ -75,7 +77,7 @@ final class ItemsStoreTests: XCTestCase {
         httpClient.itemsSearchError = URLError(.notConnectedToInternet)
         
         let cached = try await subject.searchItems(query: "Revive")
-        XCTAssertEqual(cached.first?.id, 42)
+        XCTAssertEqual(cached.first?.name, "Revive")
     }
     
     func test_whenItemSearchResultsCached_expectReuseWhenOffline() async throws {
@@ -88,6 +90,7 @@ final class ItemsStoreTests: XCTestCase {
         httpClient.itemsSearchError = URLError(.cannotFindHost)
         let cached = try await subject.searchItems(query: "Full Restore")
         XCTAssertEqual(cached.first?.id, 77)
+        XCTAssertEqual(cached.first?.name, "Full Restore")
         XCTAssertEqual(httpClient.itemsSearchCallCount, 2)
     }
     

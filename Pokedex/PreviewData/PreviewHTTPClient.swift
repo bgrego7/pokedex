@@ -12,14 +12,14 @@ struct PreviewHTTPClient: HTTPClientProtocol {
     private let fallbackImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
     private let itemImageUrl: String = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/"
     
-    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
+    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListResponse {
         let page = Array(allPokemon.dropFirst(offset).prefix(limit))
-        return PokemonListModel(pokemon: page)
+        return PokemonListResponse(pokemon: page)
     }
 
-    func searchPokemon(query: String) async throws -> PokemonListModel {
+    func searchPokemon(query: String) async throws -> PokemonListResponse {
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedQuery.isEmpty else { return PokemonListModel(pokemon: []) }
+        guard !trimmedQuery.isEmpty else { return PokemonListResponse(pokemon: []) }
         
         let normalizedQuery = trimmedQuery.lowercased()
         let results = allPokemon.filter { entry in
@@ -28,11 +28,11 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             entry.pokemonTypes.contains(where: { PokemonType(rawValue: $0.typeId).flatMap { String(describing: $0) }?.contains(normalizedQuery) ?? false })
         }
         
-        return PokemonListModel(pokemon: results)
+        return PokemonListResponse(pokemon: results)
     }
 
-    func getPokemonDetails(id: Int) async throws -> PokemonDetailsModel? {
-        PokemonDetailsModel.preview
+    func getPokemonDetails(id: Int) async throws -> PokemonDetailsResponse? {
+        PokemonDetailsResponse.preview
     }
     
     func getItemList(limit: Int, offset: Int) async throws -> ItemListResponse {
@@ -72,47 +72,47 @@ struct PreviewHTTPClient: HTTPClientProtocol {
         return ItemDetailsResponse(item: [details])
     }
 
-    private var allPokemon: [PokemonListModel.Element] {
-        let highlighted: [Int: PokemonListModel.Element] = [
-            1: PokemonListModel.Element(
+    private var allPokemon: [PokemonListResponse.Element] {
+        let highlighted: [Int: PokemonListResponse.Element] = [
+            1: PokemonListResponse.Element(
                 id: 1,
                 name: "bulbasaur",
-                pokemonTypes: [PokemonType.grass, .poison].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
+                pokemonTypes: [PokemonType.grass, .poison].map { PokemonListResponse.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
-                    PokemonListModel.Element.PokemonSprites(
+                    PokemonListResponse.Element.PokemonSprites(
                         primary: primaryImageUrl + "1.png",
                         fallback: fallbackImageUrl + "1.png"
                     )
                 ]
             ),
-            4: PokemonListModel.Element(
+            4: PokemonListResponse.Element(
                 id: 4,
                 name: "charmander",
-                pokemonTypes: [PokemonType.fire].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
+                pokemonTypes: [PokemonType.fire].map { PokemonListResponse.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
-                    PokemonListModel.Element.PokemonSprites(
+                    PokemonListResponse.Element.PokemonSprites(
                         primary: primaryImageUrl + "4.png",
                         fallback: fallbackImageUrl + "4.png"
                     )
                 ]
             ),
-            7: PokemonListModel.Element(
+            7: PokemonListResponse.Element(
                 id: 7,
                 name: "squirtle",
-                pokemonTypes: [PokemonType.water].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
+                pokemonTypes: [PokemonType.water].map { PokemonListResponse.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
-                    PokemonListModel.Element.PokemonSprites(
+                    PokemonListResponse.Element.PokemonSprites(
                         primary: primaryImageUrl + "7.png",
                         fallback: fallbackImageUrl + "7.png"
                     )
                 ]
             ),
-            25: PokemonListModel.Element(
+            25: PokemonListResponse.Element(
                 id: 25,
                 name: "pikachu",
-                pokemonTypes: [PokemonType.electric].map { PokemonListModel.Element.PokemonType(typeId: $0.rawValue) },
+                pokemonTypes: [PokemonType.electric].map { PokemonListResponse.Element.PokemonType(typeId: $0.rawValue) },
                 sprites: [
-                    PokemonListModel.Element.PokemonSprites(
+                    PokemonListResponse.Element.PokemonSprites(
                         primary: primaryImageUrl + "25.png",
                         fallback: fallbackImageUrl + "25.png"
                     )
@@ -127,7 +127,7 @@ struct PreviewHTTPClient: HTTPClientProtocol {
             
             let fallbackType = PokemonType(rawValue: ((id - 1) % 18) + 1) ?? .normal
             
-            return PokemonListModel.Element(
+            return PokemonListResponse.Element(
                 id: id,
                 name: "preview-\(id)",
                 pokemonTypes: [

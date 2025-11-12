@@ -34,38 +34,38 @@ final class PokemonStoreTests: XCTestCase {
     }
     
     func test_whenFetchingPokemonList_expectClientParameters() async throws {
-        httpClient.listResponse = .init(pokemon: [.fixture(id: 1), .fixture(id: 2)])
+        httpClient.pokemonListResponse = .init(pokemon: [.fixture(id: 1), .fixture(id: 2)])
         
         let response = try await subject.getPokemonList(limit: 24, offset: 48)
         let ids = response.map(\.id)
         
-        XCTAssertEqual(httpClient.receivedListRequest?.limit, 24)
-        XCTAssertEqual(httpClient.receivedListRequest?.offset, 48)
+        XCTAssertEqual(httpClient.receivedPokemonListRequest?.limit, 24)
+        XCTAssertEqual(httpClient.receivedPokemonListRequest?.offset, 48)
         XCTAssertEqual(ids, [1, 2])
     }
     
     func test_whenSearchingPokemon_expectForwardedQuery() async throws {
-        httpClient.searchResponse = .init(pokemon: [.fixture(id: 25, name: "pikachu")])
+        httpClient.pokemonSearchResponse = .init(pokemon: [.fixture(id: 25, name: "pikachu")])
         
         let response = try await subject.searchPokemon(query: "PiKachu")
         let firstName = response.first?.name
         
-        XCTAssertEqual(httpClient.receivedSearchQuery, "PiKachu")
+        XCTAssertEqual(httpClient.receivedPokemonSearchQuery, "PiKachu")
         XCTAssertEqual(firstName, "pikachu")
     }
     
     func test_whenRequestingDetails_expectOptionalResponse() async throws {
-        await MainActor.run { httpClient.detailsResponse = .preview }
+        httpClient.pokemonDetailsResponse = .preview
         
         let response = try await subject.getPokemonDetails(id: 1)
         let firstId = response.id
         
-        XCTAssertEqual(httpClient.receivedDetailsId, 1)
+        XCTAssertEqual(httpClient.receivedPokemonDetailsId, 1)
         XCTAssertEqual(firstId, 1)
     }
     
     func test_whenDetailsMissing_expectNilResponse() async {
-        httpClient.detailsResponse = nil
+        httpClient.pokemonDetailsResponse = nil
         
         do {
             _ = try await subject.getPokemonDetails(id: 999)
@@ -78,11 +78,11 @@ final class PokemonStoreTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
         
-        XCTAssertEqual(httpClient.receivedDetailsId, 999)
+        XCTAssertEqual(httpClient.receivedPokemonDetailsId, 999)
     }
     
     func test_whenListingPokemon_expectDomainSummaryMapping() async throws {
-        httpClient.listResponse = .init(pokemon: [
+        httpClient.pokemonListResponse = .init(pokemon: [
             .fixture(id: 8, name: "gengar", typeId: PokemonType.ghost.rawValue, primarySpriteURL: "https://example.com/8.png")
         ])
         
@@ -97,7 +97,7 @@ final class PokemonStoreTests: XCTestCase {
     }
     
     func test_whenFetchingDetails_expectDomainMapping() async throws {
-        await MainActor.run { httpClient.detailsResponse = .preview }
+        httpClient.pokemonDetailsResponse = .preview
         
         let details = try await subject.getPokemonDetails(id: 1)
         
@@ -111,7 +111,7 @@ final class PokemonStoreTests: XCTestCase {
     }
     
     func test_whenClientThrowsURLError_expectConnectivityError() async {
-        httpClient.listError = URLError(.notConnectedToInternet)
+        httpClient.pokemonListError = URLError(.notConnectedToInternet)
         
         do {
             _ = try await subject.getPokemonList(limit: 24, offset: 0)
@@ -127,37 +127,37 @@ final class PokemonStoreTests: XCTestCase {
     }
     
     func test_whenListIsCached_andClientFails_expectCachedResponse() async throws {
-        httpClient.listResponse = .init(pokemon: [.fixture(id: 1), .fixture(id: 2)])
+        httpClient.pokemonListResponse = .init(pokemon: [.fixture(id: 1), .fixture(id: 2)])
         
         let first = try await subject.getPokemonList(limit: 2, offset: 0)
-        XCTAssertEqual(httpClient.listCallCount, 1)
+        XCTAssertEqual(httpClient.pokemonListCallCount, 1)
         
-        httpClient.listError = URLError(.timedOut)
+        httpClient.pokemonListError = URLError(.timedOut)
         let cached = try await subject.getPokemonList(limit: 2, offset: 0)
         
         XCTAssertEqual(first, cached)
-        XCTAssertEqual(httpClient.listCallCount, 1, "Expected cached response to avoid network call")
+        XCTAssertEqual(httpClient.pokemonListCallCount, 1, "Expected cached response to avoid network call")
     }
     
     func test_whenDetailsCached_andClientFails_expectCachedResponse() async throws {
-        await MainActor.run { httpClient.detailsResponse = .preview }
+        httpClient.pokemonDetailsResponse = .preview
         
         let first = try await subject.getPokemonDetails(id: 1)
-        XCTAssertEqual(httpClient.detailsCallCount, 1)
+        XCTAssertEqual(httpClient.pokemonDetailsCallCount, 1)
         
-        httpClient.detailsResponse = nil
-        httpClient.detailsError = URLError(.cannotFindHost)
+        httpClient.pokemonDetailsResponse = nil
+        httpClient.pokemonDetailsError = URLError(.cannotFindHost)
         
         let cached = try await subject.getPokemonDetails(id: 1)
         XCTAssertEqual(first, cached)
-        XCTAssertEqual(httpClient.detailsCallCount, 1, "Expected cached details to avoid network call")
+        XCTAssertEqual(httpClient.pokemonDetailsCallCount, 1, "Expected cached details to avoid network call")
     }
     
     func test_whenSearchFails_expectCachedFallback() async throws {
-        httpClient.listResponse = .init(pokemon: [.fixture(id: 25, name: "pikachu")])
+        httpClient.pokemonListResponse = .init(pokemon: [.fixture(id: 25, name: "pikachu")])
         _ = try await subject.getPokemonList(limit: 1, offset: 0)
         
-        httpClient.searchError = URLError(.notConnectedToInternet)
+        httpClient.pokemonSearchError = URLError(.notConnectedToInternet)
         
         let results = try await subject.searchPokemon(query: "Pikachu")
         XCTAssertEqual(results.count, 1)
@@ -166,7 +166,7 @@ final class PokemonStoreTests: XCTestCase {
     
     func test_whenGraphQLErrorThrown_expectStoreErrorGraphQL() async {
         let gqlError = Data.GraphQLError.Error(message: "Boom", locations: nil)
-        httpClient.listError = Data.GraphQLError.errors([gqlError])
+        httpClient.pokemonListError = Data.GraphQLError.errors([gqlError])
         
         do {
             _ = try await subject.getPokemonList(limit: 1, offset: 0)
@@ -182,20 +182,20 @@ final class PokemonStoreTests: XCTestCase {
     }
     
     func test_whenSearchResultsCached_expectReuseWhenOffline() async throws {
-        httpClient.searchResponse = .init(pokemon: [.fixture(id: 7, name: "squirtle")])
+        httpClient.pokemonSearchResponse = .init(pokemon: [.fixture(id: 7, name: "squirtle")])
         let online = try await subject.searchPokemon(query: "Squirtle")
         XCTAssertEqual(online.first?.id, 7)
         
-        httpClient.searchError = URLError(.notConnectedToInternet)
+        httpClient.pokemonSearchError = URLError(.notConnectedToInternet)
         let cached = try await subject.searchPokemon(query: "Squirtle")
         XCTAssertEqual(cached.first?.id, 7)
         XCTAssertEqual(httpClient.pokemonSearchCallCount, 2)
     }
     
     func test_whenCachedListIsStale_expectBackgroundRefreshScheduled() async throws {
-        httpClient.listResponse = .init(pokemon: [.fixture(id: 3, name: "venusaur")])
+        httpClient.pokemonListResponse = .init(pokemon: [.fixture(id: 3, name: "venusaur")])
         let refreshExpectation = expectation(description: "background list refresh")
-        httpClient.onListRequest = { callCount in
+        httpClient.onPokemonListRequest = { callCount in
             if callCount == 2 {
                 refreshExpectation.fulfill()
             }
@@ -203,14 +203,14 @@ final class PokemonStoreTests: XCTestCase {
         _ = try await subject.getPokemonList(limit: 2, offset: 0)
         try markPokemonListPageAsStale(limit: 2, offset: 0)
         _ = try await subject.getPokemonList(limit: 2, offset: 0)
-        XCTAssertEqual(httpClient.listCallCount, 1, "Expected cached list to avoid immediate network call")
+        XCTAssertEqual(httpClient.pokemonListCallCount, 1, "Expected cached list to avoid immediate network call")
         await fulfillment(of: [refreshExpectation], timeout: 2.0)
     }
     
     func test_whenCachedDetailsAreStale_expectBackgroundRefreshScheduled() async throws {
-        await MainActor.run { httpClient.detailsResponse = .preview }
+        await MainActor.run { httpClient.pokemonDetailsResponse = .preview }
         let refreshExpectation = expectation(description: "background details refresh")
-        httpClient.onDetailsRequest = { callCount in
+        httpClient.onPokemonDetailsRequest = { callCount in
             if callCount == 2 {
                 refreshExpectation.fulfill()
             }
@@ -220,13 +220,13 @@ final class PokemonStoreTests: XCTestCase {
         try markPokemonDetailsAsStale(id: 1)
         let cached = try await subject.getPokemonDetails(id: 1)
         XCTAssertEqual(cached.id, first.id)
-        XCTAssertEqual(httpClient.detailsCallCount, 1, "Expected cached details to avoid immediate network call")
+        XCTAssertEqual(httpClient.pokemonDetailsCallCount, 1, "Expected cached details to avoid immediate network call")
         await fulfillment(of: [refreshExpectation], timeout: 2.0)
     }
 }
 
 // MARK: - Fixtures -
-private extension PokemonListModel.Element {
+private extension PokemonListResponse.Element {
     static func fixture(
         id: Int = 1,
         name: String = "bulbasaur",

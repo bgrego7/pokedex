@@ -102,7 +102,7 @@ private extension SearchScreen {
                     .padding(4)
                 }
             }
-            .padding(8)
+            .padding([.horizontal, .bottom], 8)
         }
     }
     

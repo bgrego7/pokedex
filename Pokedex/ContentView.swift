@@ -14,6 +14,16 @@ struct ContentView: View {
     @State private var pokemonRouter: AppRouter = AppRouter()
     @State private var itemsRouter: AppRouter = AppRouter()
     @State private var searchRouter: AppRouter = AppRouter()
+
+    @State private var httpClient: any HTTPClientProtocol = {
+        let arguments = ProcessInfo.processInfo.arguments
+        let isRunningUnitTests = ProcessInfo.processInfo.environment.keys.contains("XCTestSessionIdentifier")
+        return if isRunningUnitTests || arguments.contains("--use-preview-http-client") {
+            PreviewHTTPClient()
+        } else {
+            HTTPClient()
+        }
+    }()
     
     var body: some View {
         TabView(selection: $appTabRouter.selectedTab) {
@@ -47,43 +57,11 @@ struct ContentView: View {
                 }
             }
         }
-        .environment(ContentView.makePokemonStore(modelContext: modelContext))
-        .environment(ContentView.makeItemsStore(modelContext: modelContext))
+        .environment(PokemonStore(httpClient: httpClient, modelContext: modelContext))
+        .environment(ItemStore(httpClient: httpClient, modelContext: modelContext))
     }
     
     @Environment(\.modelContext) private var modelContext
-}
-
-private extension ContentView {
-    static func makePokemonStore(modelContext: ModelContext) -> PokemonStore {
-        let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--use-preview-http-client") {
-            return PokemonStore(
-                httpClient: PreviewHTTPClient(),
-                modelContext: modelContext
-            )
-        }
-        
-        return PokemonStore(
-            httpClient: HTTPClient(),
-            modelContext: modelContext
-        )
-    }
-    
-    static func makeItemsStore(modelContext: ModelContext) -> ItemStore {
-        let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--use-preview-http-client") {
-            return ItemStore(
-                httpClient: PreviewHTTPClient(),
-                modelContext: modelContext
-            )
-        }
-        
-        return ItemStore(
-            httpClient: HTTPClient(),
-            modelContext: modelContext
-        )
-    }
 }
 
 #Preview {

@@ -33,7 +33,8 @@ private extension PokeDexOverlay {
     @ViewBuilder func header(proxy: GeometryProxy) -> some View {
         Color.idPrimary.ignoresSafeArea()
         
-        Circle().fill(Color.white)
+        Circle()
+            .fill(Color.white)
             .overlay {
                 Circle().fill(
                     RadialGradient(
@@ -54,17 +55,20 @@ private extension PokeDexOverlay {
             .shadow(radius: 4)
             .position(x: 48, y: 32)
         
-        Circle().fill(Color.red)
+        Circle()
+            .fill(Color.red)
             .frame(width: 16, height: 16)
             .shadow(color: .black, radius: 2)
             .position(x: 110, y: 10)
         
-        Circle().fill(Color.yellow)
+        Circle()
+            .fill(Color.yellow)
             .frame(width: 16, height: 16)
             .shadow(color: .black, radius: 2)
             .position(x: 135, y: 10)
         
-        Circle().fill(Color.green)
+        Circle()
+            .fill(Color.green)
             .frame(width: 16, height: 16)
             .shadow(color: .black, radius: 2)
             .position(x: 160, y: 10)
@@ -80,17 +84,17 @@ private extension PokeDexOverlay {
     }
     
     @ViewBuilder func window(proxy: GeometryProxy) -> some View {
-        let startPoint = CGPoint(x: 20, y: 100)
-        let endPoint = CGPoint(x: proxy.size.width - 20, y: proxy.size.height - 20)
+        let topLeft = CGPoint(x: 20, y: 100)
+        let bottomRight = CGPoint(x: proxy.size.width - 20, y: proxy.size.height - 20)
         let cornerSize = CGSize(width: 24, height: 24)
         
         Path { path in
             path.addLines([
-                CGPoint(x: startPoint.x, y: startPoint.y),
-                CGPoint(x: startPoint.x, y: endPoint.y - cornerSize.height),
-                CGPoint(x: startPoint.x + cornerSize.width, y: endPoint.y),
-                CGPoint(x: endPoint.x, y: endPoint.y),
-                CGPoint(x: endPoint.x, y: startPoint.y),
+                CGPoint(x: topLeft.x, y: topLeft.y),
+                CGPoint(x: topLeft.x, y: bottomRight.y - cornerSize.height),
+                CGPoint(x: topLeft.x + cornerSize.width, y: bottomRight.y),
+                CGPoint(x: bottomRight.x, y: bottomRight.y),
+                CGPoint(x: bottomRight.x, y: topLeft.y),
             ])
             path.closeSubpath()
             
@@ -99,17 +103,17 @@ private extension PokeDexOverlay {
         .stroke(.black, lineWidth: 1)
         .shadow(radius: 8)
         
-        let contentStartPoint = CGPoint(x: startPoint.x + 24, y: startPoint.y + 24)
-        let contentEndPoint = CGPoint(x: endPoint.x - 24, y: endPoint.y - 36)
+        let contentTopLeft = CGPoint(x: topLeft.x + 24, y: topLeft.y + 24)
+        let contentBottomRight = CGPoint(x: bottomRight.x - 24, y: bottomRight.y - 36)
         let contentBorderWidth: CGFloat = 3
         
         // Main content window
         Path { path in
             path.addLines([
-                contentStartPoint,
-                CGPoint(x: contentStartPoint.x, y: contentEndPoint.y),
-                contentEndPoint,
-                CGPoint(x: contentEndPoint.x, y: contentStartPoint.y),
+                contentTopLeft,
+                CGPoint(x: contentTopLeft.x, y: contentBottomRight.y),
+                contentBottomRight,
+                CGPoint(x: contentBottomRight.x, y: contentTopLeft.y),
             ])
             path.closeSubpath()
             
@@ -117,40 +121,43 @@ private extension PokeDexOverlay {
         .fill(.white)
         .stroke(.black, lineWidth: contentBorderWidth)
         
-        Circle().fill(
-            isAnimating
+        Circle()
+            .fill(
+                isAnimating
                 ? Color.idPrimary.exposureAdjust(-0.8)
                 : Color.idPrimary.exposureAdjust(4)
-        )
-        .animation(.easeInOut(duration: 1).repeatForever(), value: isAnimating)
-        .frame(width: 16, height: 16)
-        .position(x: startPoint.x + 36, y: endPoint.y - 16)
-        .shadow(radius: 2)
+            )
+            .animation(.easeInOut(duration: 1).repeatForever(), value: isAnimating)
+            .frame(width: 16, height: 16)
+            .position(x: topLeft.x + 36, y: bottomRight.y - 16)
+            .shadow(radius: 2)
         
         let circleXOffsets: [CGFloat] = [-20, 20]
         ForEach(Array(zip(circleXOffsets, circleXOffsets.indices)), id: \.1) { offset, _ in
-            Circle().fill(Color.idPrimary)
+            Circle()
+                .fill(Color.idPrimary)
                 .stroke(Color.black, lineWidth: 0.5)
                 .frame(width: 8, height: 8)
-                .position(x: (startPoint.x + endPoint.x) / 2 + offset, y: startPoint.y + 10)
+                .position(x: (topLeft.x + bottomRight.x) / 2 + offset, y: topLeft.y + 10)
         }
         
         let lineYOffsets: [CGFloat] = [-8, 0, 8]
         ForEach(Array(zip(lineYOffsets, lineYOffsets.indices)), id: \.1) { offset, _ in
-            Capsule().fill(Color.black)
+            Capsule()
+                .fill(Color.black)
                 .frame(width: 64, height: 3)
-                .position(x: endPoint.x - 56, y: endPoint.y - 18 + offset)
+                .position(x: bottomRight.x - 56, y: bottomRight.y - 18 + offset)
         }
         
         content
             .padding(contentBorderWidth / 2)
             .frame(
-                width: max(10, contentEndPoint.x - contentStartPoint.x),
-                height: max(10, contentEndPoint.y - contentStartPoint.y)
+                width: max(10, contentBottomRight.x - contentTopLeft.x),
+                height: max(10, contentBottomRight.y - contentTopLeft.y)
             )
             .position(
-                x: (contentStartPoint.x + contentEndPoint.x) / 2,
-                y: (contentStartPoint.y + contentEndPoint.y) / 2
+                x: (contentTopLeft.x + contentBottomRight.x) / 2,
+                y: (contentTopLeft.y + contentBottomRight.y) / 2
             )
     }
 }

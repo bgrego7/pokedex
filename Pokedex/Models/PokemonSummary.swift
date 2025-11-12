@@ -28,7 +28,7 @@ struct PokemonSummary: Identifiable, Equatable {
 }
 
 extension PokemonSummary {
-    init(dto: PokemonListModel.Element) {
+    init(dto: PokemonListResponse.Element) {
         self.id = dto.id
         self.name = dto.name
         self.types = dto.pokemonTypes

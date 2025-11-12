@@ -170,7 +170,7 @@ private extension PokemonStore {
     }
     
     func cacheListResponse(
-        _ response: PokemonListModel,
+        _ response: PokemonListResponse,
         limit: Int,
         offset: Int,
         timestamp: Date
@@ -196,7 +196,7 @@ private extension PokemonStore {
         }
     }
     
-    func cacheSummaries(from elements: [PokemonListModel.Element], timestamp: Date) throws {
+    func cacheSummaries(from elements: [PokemonListResponse.Element], timestamp: Date) throws {
         guard !elements.isEmpty else { return }
         
         for element in elements {
@@ -241,7 +241,7 @@ private extension PokemonStore {
         return (details, isStale)
     }
     
-    func cacheDetailsResponse(dto: PokemonDetailsModel.Element, timestamp: Date) throws {
+    func cacheDetailsResponse(dto: PokemonDetailsResponse.Element, timestamp: Date) throws {
         let typeEntries = makeTypeEntries(from: dto)
         let statEntries = makeStatEntries(from: dto)
         let evolutionEntries = makeEvolutionEntries(from: dto)
@@ -369,7 +369,7 @@ private extension PokemonStore {
         )
     }
     
-    func makeTypeEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonTypeInfo] {
+    func makeTypeEntries(from dto: PokemonDetailsResponse.Element) -> [CachedPokemonTypeInfo] {
         dto.pokemonTypes.compactMap { type in
             guard let name = type.type.typeNames.first?.name else {
                 return nil
@@ -379,7 +379,7 @@ private extension PokemonStore {
         }
     }
     
-    func makeStatEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonStat] {
+    func makeStatEntries(from dto: PokemonDetailsResponse.Element) -> [CachedPokemonStat] {
         dto.pokemonStatsAggregate.nodes.compactMap { node in
             guard let statName = node.stat.statNames.first?.name else {
                 return nil
@@ -400,7 +400,7 @@ private extension PokemonStore {
         }
     }
     
-    func makeEvolutionEntries(from dto: PokemonDetailsModel.Element) -> [CachedPokemonEvolution] {
+    func makeEvolutionEntries(from dto: PokemonDetailsResponse.Element) -> [CachedPokemonEvolution] {
         dto.evolutionChainPokemon.map { pokemon in
             CachedPokemonEvolution(
                 id: pokemon.id,

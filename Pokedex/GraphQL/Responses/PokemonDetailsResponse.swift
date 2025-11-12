@@ -1,5 +1,5 @@
 //
-//  PokemonDetailsModel.swift
+//  PokemonDetailsResponse.swift
 //  pokedex
 //
 //  Created by Branimir Gregov on 15.10.2025..
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PokemonDetailsModel: Codable {
+struct PokemonDetailsResponse: Codable {
     struct Element: Codable, Identifiable {
         struct PokemonType: Codable {
             struct TypeModel: Codable {
@@ -138,7 +138,7 @@ struct PokemonDetailsModel: Codable {
     let pokemon: [Element]
 }
 
-extension PokemonDetailsModel.Element {
+extension PokemonDetailsResponse.Element {
     var imageUrl: URL? {
         guard let string = sprites.first?.primary ?? sprites.first?.fallback else { return nil }
         return URL(string: string)
@@ -155,7 +155,7 @@ extension PokemonDetailsModel.Element {
     }
 }
 
-extension PokemonDetailsModel.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon {
+extension PokemonDetailsResponse.Element.PokemonSpecy.EvolutionChain.PokemonSpecies.Pokemon {
     var imageUrl: URL? {
         guard let sprite = sprites.first,
               let string = sprite.primary ?? sprite.fallback

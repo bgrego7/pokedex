@@ -55,7 +55,7 @@ struct PolygonAreaChart: View {
                     path.addLine(to: point)
                 }
             }
-            .stroke(Color.black.opacity(0.2), lineWidth: 1)
+            .stroke(Color.primary.opacity(0.2), lineWidth: 1)
             
             // labels
             let labelsData = Array(zip(elements, edgePoints))
@@ -68,7 +68,6 @@ struct PolygonAreaChart: View {
                         .lineLimit(1)
                     Text(elem.0.value.formatted(.number))
                 }
-//                .background(Color.green.opacity(0.2))
                 .position(
                     x: elem.1.x - (anchor.x - 0.5) * labelSize.width,
                     y: elem.1.y - (anchor.y - 0.5) * labelSize.height
@@ -82,12 +81,11 @@ struct PolygonAreaChart: View {
 
 // MARK: - Helpers -
 private extension PolygonAreaChart {
-    // We can shadow ratios for drawing a polygon with all ratios of 1.0
     func points(for rect: CGRect, ratios: [Double]) -> [CGPoint] {
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let radius = min(rect.width, rect.height) / 2
         
-        return (0..<ratios.count).map {
+        return ratios.indices.map {
             pointFor(
                 center: center,
                 radius: radius,

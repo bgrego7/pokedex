@@ -12,7 +12,7 @@ final class HTTPClient: HTTPClientProtocol {
     let graphQLURL: URL = URL(string: "https://graphql.pokeapi.co/v1beta2")!
     private let logger = Logger(subsystem: "pokedex", category: "HTTPClient")
     
-    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListModel {
+    func getPokemonList(limit: Int, offset: Int) async throws -> PokemonListResponse {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -27,7 +27,7 @@ final class HTTPClient: HTTPClientProtocol {
         }
     }
     
-    func searchPokemon(query: String) async throws -> PokemonListModel {
+    func searchPokemon(query: String) async throws -> PokemonListResponse {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,
@@ -42,7 +42,7 @@ final class HTTPClient: HTTPClientProtocol {
         }
     }
     
-    func getPokemonDetails(id: Int) async throws -> PokemonDetailsModel? {
+    func getPokemonDetails(id: Int) async throws -> PokemonDetailsResponse? {
         do {
             let request = try URLRequest.graphQL(
                 url: graphQLURL,

@@ -15,13 +15,14 @@ struct StorePreviewDependencies {
     init() {
         let container = PersistenceContainer.makeContainer(isStoredInMemoryOnly: true)
         let context = ModelContext(container)
+        let httpClient = PreviewHTTPClient()
         self.container = container
         self.pokemonStore = PokemonStore(
-            httpClient: PreviewHTTPClient(),
+            httpClient: httpClient,
             modelContext: context
         )
         self.itemStore = ItemStore(
-            httpClient: PreviewHTTPClient(),
+            httpClient: httpClient,
             modelContext: context
         )
     }

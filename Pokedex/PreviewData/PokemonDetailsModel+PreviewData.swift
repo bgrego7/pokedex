@@ -1,5 +1,5 @@
 //
-//  PokemonDetailsModel+PreviewData.swift
+//  PokemonDetailsResponse+PreviewData.swift
 //  pokedex
 //
 //  Created by Branimir Gregov on 17.10.2025..
@@ -7,10 +7,10 @@
 
 import Foundation
 
-extension PokemonDetailsModel {
-    static var preview: PokemonDetailsModel {
-        PokemonDetailsModel(pokemon: [
-            PokemonDetailsModel.Element(
+extension PokemonDetailsResponse {
+    static var preview: PokemonDetailsResponse {
+        PokemonDetailsResponse(pokemon: [
+            PokemonDetailsResponse.Element(
                 id: 1,
                 name: "bulbasaur",
                 weight: 69,
@@ -25,7 +25,7 @@ extension PokemonDetailsModel {
                         fallback: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"
                     )
                 ],
-                pokemonStatsAggregate: PokemonDetailsModel.Element.PokemonStatsAggregate(nodes: [
+                pokemonStatsAggregate: PokemonDetailsResponse.Element.PokemonStatsAggregate(nodes: [
                     ("HP", 45, 255),
                     ("Attack", 49, 190),
                     ("Defense", 49, 250),
@@ -33,7 +33,7 @@ extension PokemonDetailsModel {
                     ("Special Defense", 65, 250),
                     ("Speed", 45, 200),
                 ].map { row in
-                    PokemonDetailsModel.Element.PokemonStatsAggregate.Node(
+                    PokemonDetailsResponse.Element.PokemonStatsAggregate.Node(
                         baseStat: row.1,
                         stat: .init(
                             pokemonStatsAggregate: .init(aggregate: .init(max: .init(baseStat: row.2))),
